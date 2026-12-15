@@ -1,0 +1,161 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>Lifestyle — MindCare AI</title>
+    <link rel="preconnect" href="https://fonts.googleapis.com" />
+    <link
+      href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap"
+      rel="stylesheet"
+    />
+    <link
+      rel="stylesheet"
+      href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.2/css/all.min.css"
+    />
+    <link rel="stylesheet" href="/css/style.css" />
+    <link rel="stylesheet" href="/css/components.css" />
+    <link rel="stylesheet" href="/css/dashboard.css" />
+    <link rel="stylesheet" href="/css/app-extras.css" />
+    <link rel="stylesheet" href="/css/responsive.css" />
+    <script src="https://cdn.jsdelivr.net/npm/chart.js@4.4.3/dist/chart.umd.min.js"></script>
+  </head>
+  <body>
+    <div class="app-shell">
+      <!-- ===== Sidebar ===== -->
+      <aside class="sidebar" id="sidebar">
+        <a href="dashboard.html" class="brand">
+          <span class="brand-icon"><i class="fa-solid fa-brain"></i></span>
+          MindCare AI
+        </a>
+        <nav class="sidebar-nav">
+          <a href="dashboard.html" data-page="overview"><i class="fa-solid fa-house"></i> Overview</a>
+          <a href="mood.html" data-page="mood"><i class="fa-solid fa-face-smile"></i> Mood Tracker</a>
+          <a href="lifestyle.html" data-page="lifestyle"><i class="fa-solid fa-moon"></i> Lifestyle</a>
+          <a href="chatbot.html" data-page="chatbot"><i class="fa-solid fa-robot"></i> AI Companion</a>
+          <a href="journal.html" data-page="journal"><i class="fa-solid fa-book-open"></i> My Journal</a>
+          <a href="safespace.html" data-page="safespace"><i class="fa-solid fa-people-group"></i> SafeSpace</a>
+          <a href="profile.html" data-page="profile"><i class="fa-solid fa-user"></i> Profile</a>
+          <a href="settings.html" data-page="settings"><i class="fa-solid fa-gear"></i> Settings</a>
+        </nav>
+        <div class="sidebar-footer">
+          <div class="sidebar-user">
+            <span class="avatar avatar-44" data-user-initial>U</span>
+            <div>
+              <div class="name" data-user-name></div>
+              <div class="mail" data-user-email></div>
+            </div>
+          </div>
+          <button class="btn btn-outline btn-sm btn-block" data-logout style="margin-top: 12px">
+            <i class="fa-solid fa-right-from-bracket"></i> Logout
+          </button>
+        </div>
+      </aside>
+      <div class="sidebar-backdrop" id="sidebar-backdrop"></div>
+
+      <!-- ===== Main ===== -->
+      <div class="app-main">
+        <header class="topbar">
+          <button class="icon-btn sidebar-toggle" id="sidebar-toggle" aria-label="Open menu">
+            <i class="fa-solid fa-bars"></i>
+          </button>
+          <div class="topbar-search">
+            <i class="fa-solid fa-magnifying-glass"></i>
+            <input type="text" placeholder="Search your wellness space..." disabled />
+          </div>
+          <div class="topbar-right">
+            <a href="profile.html" class="profile-chip">
+              <span class="avatar avatar-36" data-user-initial>U</span>
+              <div class="greeting">
+                <div class="hi" data-greeting></div>
+                <div class="sub">Take a moment for yourself today.</div>
+              </div>
+            </a>
+          </div>
+        </header>
+
+        <main class="app-content">
+          <div class="page-heading">
+            <h1>Lifestyle Tracker</h1>
+            <p>
+              Log your day in a few sliders and get simple, friendly suggestions.
+              These are general wellness tips — not medical advice or predictions.
+            </p>
+          </div>
+
+          <div class="panel-grid">
+            <!-- Inputs -->
+            <div class="card col-5">
+              <div class="panel-title"><h3>Today's Inputs</h3></div>
+              <div id="lifestyle-inputs"></div>
+              <button class="btn btn-primary btn-block" id="save-lifestyle-btn" style="margin-top: 8px">
+                <i class="fa-solid fa-check"></i> Save Today's Data
+              </button>
+            </div>
+
+            <!-- Summary + progress -->
+            <div class="card col-7">
+              <div class="panel-title"><h3>Daily Lifestyle Summary</h3></div>
+              <div class="progress-row">
+                <div class="pr-head">
+                  <span><i class="fa-solid fa-bed" style="color:#a89cc8"></i> <strong>Sleep</strong></span>
+                  <span class="muted" id="sum-sleep">—</span>
+                </div>
+                <div class="progress-track"><div class="progress-fill lavender" id="bar-sleep"></div></div>
+              </div>
+              <div class="progress-row">
+                <div class="pr-head">
+                  <span><i class="fa-solid fa-droplet" style="color:#7a9cc6"></i> <strong>Hydration</strong></span>
+                  <span class="muted" id="sum-water">—</span>
+                </div>
+                <div class="progress-track"><div class="progress-fill" id="bar-water" style="background:linear-gradient(90deg,#7a9cc6,#5b7ea8)"></div></div>
+              </div>
+              <div class="progress-row">
+                <div class="pr-head">
+                  <span><i class="fa-solid fa-person-walking" style="color:#6c8f86"></i> <strong>Physical Activity</strong></span>
+                  <span class="muted" id="sum-activity">—</span>
+                </div>
+                <div class="progress-track"><div class="progress-fill" id="bar-activity"></div></div>
+              </div>
+              <div class="progress-row">
+                <div class="pr-head">
+                  <span><i class="fa-solid fa-scale-balanced" style="color:#d9b8a7"></i> <strong>Work-Life Balance</strong></span>
+                  <span class="muted" id="sum-balance">—</span>
+                </div>
+                <div class="progress-track"><div class="progress-fill peach" id="bar-balance"></div></div>
+              </div>
+
+              <div class="suggestion-banner" style="margin-top: 24px; padding: 20px">
+                <i class="fa-solid fa-wand-magic-sparkles"></i>
+                <div>
+                  <h3 style="font-size: 1rem">Wellness Suggestion</h3>
+                  <p id="lifestyle-suggestion" style="font-size: 0.9rem">
+                    Fill in today's inputs to get a personalised tip.
+                  </p>
+                </div>
+              </div>
+            </div>
+
+            <!-- Weekly charts -->
+            <div class="card col-6">
+              <div class="panel-title"><h3>Sleep &amp; Water This Week</h3></div>
+              <div class="chart-wrap sm">
+                <canvas id="sleep-water-chart"></canvas>
+              </div>
+            </div>
+
+            <div class="card col-6">
+              <div class="panel-title"><h3>Stress &amp; Activity This Week</h3></div>
+              <div class="chart-wrap sm">
+                <canvas id="stress-activity-chart"></canvas>
+              </div>
+            </div>
+          </div>
+        </main>
+      </div>
+    </div>
+
+    <div id="toast-container"></div>
+    <script type="module" src="/js/pages/lifestyle.js"></script>
+  </body>
+</html>

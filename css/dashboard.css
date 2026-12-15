@@ -1,0 +1,463 @@
+/* ============================================
+   MindCare AI — App Layout (Sidebar & Topbar)
+   Used by all pages under the /app section.
+   ============================================ */
+
+.app-shell {
+  display: flex;
+  min-height: 100vh;
+}
+
+/* ---------- Sidebar ---------- */
+.sidebar {
+  width: 260px;
+  background: var(--card);
+  border-right: 1px solid var(--border);
+  display: flex;
+  flex-direction: column;
+  padding: 24px 16px;
+  position: sticky;
+  top: 0;
+  height: 100vh;
+  flex-shrink: 0;
+  transition: transform 0.3s ease;
+  z-index: 1200;
+}
+
+.sidebar .brand {
+  padding: 0 12px;
+  margin-bottom: 30px;
+}
+
+.sidebar-nav {
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+  flex: 1;
+}
+
+.sidebar-nav a {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  padding: 12px 14px;
+  border-radius: 12px;
+  color: var(--text-secondary);
+  font-weight: 600;
+  font-size: 0.94rem;
+  transition: background 0.2s, color 0.2s;
+}
+
+.sidebar-nav a i {
+  width: 20px;
+  text-align: center;
+  font-size: 1rem;
+}
+
+.sidebar-nav a:hover {
+  background: var(--primary-soft);
+  color: var(--primary-dark);
+}
+
+.sidebar-nav a.active {
+  background: var(--grad-primary);
+  color: #ffffff;
+  box-shadow: 0 6px 16px rgba(108, 143, 134, 0.35);
+}
+
+.sidebar-footer {
+  border-top: 1px solid var(--border);
+  padding-top: 16px;
+  margin-top: 16px;
+}
+
+.sidebar-user {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  padding: 8px 12px;
+}
+
+.sidebar-user .name {
+  font-weight: 700;
+  font-size: 0.92rem;
+  color: var(--text);
+}
+
+.sidebar-user .mail {
+  font-size: 0.78rem;
+  color: var(--text-secondary);
+}
+
+/* ---------- Main column ---------- */
+.app-main {
+  flex: 1;
+  min-width: 0;
+  display: flex;
+  flex-direction: column;
+}
+
+/* ---------- Topbar ---------- */
+.topbar {
+  position: sticky;
+  top: 0;
+  z-index: 1100;
+  display: flex;
+  align-items: center;
+  gap: 18px;
+  padding: 16px 32px;
+  background: color-mix(in srgb, var(--bg) 85%, transparent);
+  backdrop-filter: blur(12px);
+  border-bottom: 1px solid var(--border);
+}
+
+.topbar-search {
+  position: relative;
+  flex: 1;
+  max-width: 420px;
+}
+
+.topbar-search i {
+  position: absolute;
+  left: 14px;
+  top: 50%;
+  transform: translateY(-50%);
+  color: var(--text-secondary);
+  font-size: 0.9rem;
+}
+
+.topbar-search input {
+  width: 100%;
+  padding: 11px 14px 11px 40px;
+  border-radius: 999px;
+  border: 1.5px solid var(--border);
+  background: var(--card);
+  color: var(--text);
+  font-size: 0.92rem;
+}
+
+.topbar-search input:focus {
+  outline: none;
+  border-color: var(--primary);
+}
+
+.topbar-right {
+  display: flex;
+  align-items: center;
+  gap: 14px;
+  margin-left: auto;
+}
+
+.notification-wrap {
+  position: relative;
+}
+
+.notification-badge {
+  position: absolute;
+  top: -4px;
+  right: -4px;
+  background: var(--error);
+  color: #fff;
+  font-size: 0.65rem;
+  font-weight: 700;
+  width: 18px;
+  height: 18px;
+  border-radius: 50%;
+  display: grid;
+  place-items: center;
+}
+
+.notification-panel {
+  position: absolute;
+  right: 0;
+  top: 52px;
+  width: 320px;
+  background: var(--card);
+  border: 1px solid var(--border);
+  border-radius: var(--radius-md);
+  box-shadow: var(--shadow-lg);
+  padding: 16px;
+  display: none;
+  z-index: 1300;
+}
+
+.notification-panel.open {
+  display: block;
+  animation: modalIn 0.25s ease;
+}
+
+.notification-panel h4 {
+  font-size: 0.95rem;
+  margin-bottom: 12px;
+}
+
+.notification-item {
+  display: flex;
+  gap: 12px;
+  padding: 10px 0;
+  border-bottom: 1px solid var(--border);
+  font-size: 0.86rem;
+}
+
+.notification-item:last-child {
+  border-bottom: none;
+}
+
+.notification-item i {
+  color: var(--primary);
+  margin-top: 2px;
+}
+
+.profile-chip {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  background: var(--card);
+  border: 1.5px solid var(--border);
+  border-radius: 999px;
+  padding: 5px 16px 5px 5px;
+  transition: border-color 0.2s;
+}
+
+.profile-chip:hover {
+  border-color: var(--primary);
+}
+
+.profile-chip .greeting {
+  text-align: right;
+  line-height: 1.2;
+}
+
+.profile-chip .greeting .hi {
+  font-weight: 700;
+  font-size: 0.88rem;
+  color: var(--text);
+}
+
+.profile-chip .greeting .sub {
+  font-size: 0.74rem;
+  color: var(--text-secondary);
+}
+
+/* Avatars */
+.avatar {
+  border-radius: 50%;
+  object-fit: cover;
+  background: var(--primary-soft);
+  display: grid;
+  place-items: center;
+  font-weight: 700;
+  color: var(--primary-dark);
+  flex-shrink: 0;
+}
+
+.avatar-36 {
+  width: 36px;
+  height: 36px;
+  font-size: 0.85rem;
+}
+
+.avatar-44 {
+  width: 44px;
+  height: 44px;
+  font-size: 1rem;
+}
+
+.avatar-72 {
+  width: 72px;
+  height: 72px;
+  font-size: 1.5rem;
+}
+
+.avatar-img {
+  width: 36px;
+  height: 36px;
+  border-radius: 50%;
+  object-fit: cover;
+}
+
+/* Hamburger inside app */
+.sidebar-toggle {
+  display: none;
+}
+
+/* ---------- Content area ---------- */
+.app-content {
+  padding: 32px;
+  flex: 1;
+}
+
+.page-heading {
+  margin-bottom: 28px;
+}
+
+.page-heading h1 {
+  font-size: 1.8rem;
+}
+
+.page-heading p {
+  margin-top: 6px;
+}
+
+/* ---------- Stat cards ---------- */
+.stat-grid {
+  display: grid;
+  grid-template-columns: repeat(4, 1fr);
+  gap: 20px;
+  margin-bottom: 28px;
+}
+
+.stat-card {
+  display: flex;
+  align-items: flex-start;
+  gap: 16px;
+}
+
+.stat-card .stat-icon {
+  width: 48px;
+  height: 48px;
+  border-radius: 14px;
+  display: grid;
+  place-items: center;
+  font-size: 1.15rem;
+  flex-shrink: 0;
+}
+
+.stat-card .stat-icon.i-primary {
+  background: var(--primary-soft);
+  color: var(--primary-dark);
+}
+
+.stat-card .stat-icon.i-peach {
+  background: var(--peach-soft);
+  color: #a5705a;
+}
+
+.stat-card .stat-icon.i-lavender {
+  background: var(--lavender-soft);
+  color: #7a6fa8;
+}
+
+.stat-card .stat-value {
+  font-size: 1.45rem;
+  font-weight: 800;
+  color: var(--text);
+  line-height: 1.15;
+}
+
+.stat-card .stat-label {
+  font-size: 0.82rem;
+  color: var(--text-secondary);
+  margin-top: 2px;
+}
+
+/* ---------- Panel grid ---------- */
+.panel-grid {
+  display: grid;
+  grid-template-columns: repeat(12, 1fr);
+  gap: 20px;
+}
+
+.col-8 {
+  grid-column: span 8;
+}
+
+.col-7 {
+  grid-column: span 7;
+}
+
+.col-6 {
+  grid-column: span 6;
+}
+
+.col-5 {
+  grid-column: span 5;
+}
+
+.col-4 {
+  grid-column: span 4;
+}
+
+.panel-title {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  margin-bottom: 18px;
+}
+
+.panel-title h3 {
+  font-size: 1.05rem;
+}
+
+.chart-wrap {
+  position: relative;
+  height: 280px;
+}
+
+.chart-wrap.sm {
+  height: 240px;
+}
+
+/* ---------- Mood chips ---------- */
+.mood-chip {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  padding: 7px 15px;
+  border-radius: 999px;
+  background: var(--primary-soft);
+  color: var(--primary-dark);
+  font-size: 0.85rem;
+  font-weight: 600;
+}
+
+/* ---------- Suggestion banner ---------- */
+.suggestion-banner {
+  background: var(--grad-primary);
+  color: #ffffff;
+  border-radius: var(--radius-md);
+  padding: 26px;
+  display: flex;
+  align-items: center;
+  gap: 18px;
+}
+
+.suggestion-banner i {
+  font-size: 1.8rem;
+  opacity: 0.9;
+}
+
+.suggestion-banner h3 {
+  color: #fff;
+  margin-bottom: 4px;
+}
+
+.suggestion-banner p {
+  color: rgba(255, 255, 255, 0.85);
+  font-size: 0.94rem;
+}
+
+/* ---------- List rows (journal previews, history) ---------- */
+.row-item {
+  display: flex;
+  align-items: center;
+  gap: 14px;
+  padding: 13px 0;
+  border-bottom: 1px solid var(--border);
+}
+
+.row-item:last-child {
+  border-bottom: none;
+}
+
+.row-item .row-title {
+  font-weight: 600;
+  font-size: 0.94rem;
+  color: var(--text);
+}
+
+.row-item .row-sub {
+  font-size: 0.8rem;
+  color: var(--text-secondary);
+}

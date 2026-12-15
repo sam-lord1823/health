@@ -1,0 +1,179 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>Expert Care — MindCare AI</title>
+    <link rel="preconnect" href="https://fonts.googleapis.com" />
+    <link
+      href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap"
+      rel="stylesheet"
+    />
+    <link
+      rel="stylesheet"
+      href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.2/css/all.min.css"
+    />
+    <link rel="stylesheet" href="/css/style.css" />
+    <link rel="stylesheet" href="/css/components.css" />
+    <link rel="stylesheet" href="/css/dashboard.css" />
+    <link rel="stylesheet" href="/css/experts.css" />
+    <link rel="stylesheet" href="/css/responsive.css" />
+  </head>
+  <body>
+    <div class="app-shell">
+      <aside class="sidebar" id="sidebar">
+        <a href="dashboard.html" class="brand">
+          <span class="brand-icon"><i class="fa-solid fa-brain"></i></span>
+          MindCare AI
+        </a>
+        <nav class="sidebar-nav">
+          <a href="dashboard.html" data-page="overview"><i class="fa-solid fa-house"></i> Overview</a>
+          <a href="mood.html" data-page="mood"><i class="fa-solid fa-face-smile"></i> Mood Tracker</a>
+          <a href="lifestyle.html" data-page="lifestyle"><i class="fa-solid fa-moon"></i> Lifestyle</a>
+          <a href="chatbot.html" data-page="chatbot"><i class="fa-solid fa-robot"></i> AI Companion</a>
+          <a href="journal.html" data-page="journal"><i class="fa-solid fa-book-open"></i> My Journal</a>
+          <a href="safespace.html" data-page="safespace"><i class="fa-solid fa-people-group"></i> SafeSpace</a>
+          <a href="experts.html" data-page="experts"><i class="fa-solid fa-user-doctor"></i> Expert Care</a>
+          <a href="profile.html" data-page="profile"><i class="fa-solid fa-user"></i> Profile</a>
+          <a href="settings.html" data-page="settings"><i class="fa-solid fa-gear"></i> Settings</a>
+        </nav>
+        <div class="sidebar-footer">
+          <div class="sidebar-user">
+            <span class="avatar avatar-44" data-user-initial>U</span>
+            <div>
+              <div class="name" data-user-name></div>
+              <div class="mail" data-user-email></div>
+            </div>
+          </div>
+          <button class="btn btn-outline btn-sm btn-block" data-logout style="margin-top: 12px">
+            <i class="fa-solid fa-right-from-bracket"></i> Logout
+          </button>
+        </div>
+      </aside>
+      <div class="sidebar-backdrop" id="sidebar-backdrop"></div>
+
+      <div class="app-main">
+        <header class="topbar">
+          <button class="icon-btn sidebar-toggle" id="sidebar-toggle" aria-label="Open menu">
+            <i class="fa-solid fa-bars"></i>
+          </button>
+          <div class="topbar-right">
+            <a href="profile.html" class="profile-chip">
+              <span class="avatar avatar-36" data-user-initial>U</span>
+              <div class="greeting">
+                <div class="hi" data-greeting></div>
+                <div class="sub">Your care team, when you need it.</div>
+              </div>
+            </a>
+          </div>
+        </header>
+
+        <main class="app-content experts-content">
+          <div class="experts-hero">
+            <div>
+              <span class="badge"><i class="fa-solid fa-shield-heart"></i> Human support</span>
+              <h1>Find the right support for you</h1>
+              <p>Connect with a qualified professional for a private, thoughtful conversation. Choose someone who feels right and request a time that works for you.</p>
+            </div>
+            <div class="experts-hero-note">
+              <i class="fa-solid fa-heart-pulse"></i>
+              <div>
+                <strong>One gentle step is enough.</strong>
+                <span>Experts are here to listen, not judge.</span>
+              </div>
+            </div>
+          </div>
+
+          <div class="experts-disclaimer">
+            <i class="fa-solid fa-circle-info"></i>
+            <span>Demo directory: the professionals and availability shown here are fictional for this project. This page does not provide emergency care or medical advice.</span>
+          </div>
+
+          <div class="experts-layout">
+            <section>
+              <div class="section-heading-row">
+                <div>
+                  <h2>Meet your care options</h2>
+                  <p>Browse by approach, specialty, and availability.</p>
+                </div>
+                <span class="badge lavender" id="expert-count">Loading...</span>
+              </div>
+              <div class="experts-grid" id="experts-grid">
+                <div class="card expert-loading"><i class="fa-solid fa-circle-notch fa-spin"></i> Finding available experts...</div>
+              </div>
+              <div class="expert-error card" id="expert-error" hidden>
+                <i class="fa-solid fa-cloud-exclamation"></i>
+                <h3>We couldn’t load the expert directory</h3>
+                <p>Please try again in a moment.</p>
+                <button class="btn btn-soft btn-sm" id="retry-experts">Try again</button>
+              </div>
+            </section>
+
+            <aside class="card appointments-panel">
+              <div class="panel-title">
+                <div>
+                  <h2>Your requests</h2>
+                  <p>Appointments you’ve requested from this device.</p>
+                </div>
+                <i class="fa-regular fa-calendar-check panel-title-icon"></i>
+              </div>
+              <div id="appointments-list"></div>
+            </aside>
+          </div>
+        </main>
+      </div>
+    </div>
+
+    <div class="modal-overlay" id="booking-modal">
+      <div class="modal booking-modal">
+        <button class="icon-btn modal-close" data-close-booking aria-label="Close booking form">
+          <i class="fa-solid fa-xmark"></i>
+        </button>
+        <span class="badge" id="booking-specialty">Expert appointment</span>
+        <h2>Request a conversation</h2>
+        <p class="modal-sub">Choose a time and share anything that would help us prepare.</p>
+        <div class="booking-expert" id="booking-expert"></div>
+        <div class="alert" id="booking-alert"></div>
+        <form id="booking-form">
+          <div class="booking-form-grid">
+            <div class="form-group">
+              <label for="appointment-date">Preferred date</label>
+              <input class="form-control" type="date" id="appointment-date" required />
+            </div>
+            <div class="form-group">
+              <label for="appointment-time">Preferred time</label>
+              <select class="form-control" id="appointment-time" required>
+                <option value="">Choose a time</option>
+                <option>10:00 AM</option>
+                <option>11:30 AM</option>
+                <option>1:00 PM</option>
+                <option>3:30 PM</option>
+                <option>5:00 PM</option>
+                <option>6:30 PM</option>
+              </select>
+            </div>
+          </div>
+          <div class="form-group">
+            <label for="session-mode">How would you like to meet?</label>
+            <select class="form-control" id="session-mode" required>
+              <option>Online video</option>
+              <option>Phone call</option>
+              <option>In person</option>
+            </select>
+          </div>
+          <div class="form-group">
+            <label for="appointment-notes">Anything you’d like to share <span class="muted">(optional)</span></label>
+            <textarea class="form-control" id="appointment-notes" rows="3" placeholder="A little context can help your expert prepare."></textarea>
+          </div>
+          <div class="booking-actions">
+            <button type="button" class="btn btn-outline" data-close-booking>Not now</button>
+            <button type="submit" class="btn btn-primary" id="submit-booking"><i class="fa-solid fa-calendar-plus"></i> Request appointment</button>
+          </div>
+        </form>
+      </div>
+    </div>
+
+    <div id="toast-container"></div>
+    <script type="module" src="/js/pages/experts.js"></script>
+  </body>
+</html>

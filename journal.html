@@ -1,0 +1,164 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>My Journal — MindCare AI</title>
+    <link rel="preconnect" href="https://fonts.googleapis.com" />
+    <link
+      href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap"
+      rel="stylesheet"
+    />
+    <link
+      rel="stylesheet"
+      href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.2/css/all.min.css"
+    />
+    <link rel="stylesheet" href="/css/style.css" />
+    <link rel="stylesheet" href="/css/components.css" />
+    <link rel="stylesheet" href="/css/dashboard.css" />
+    <link rel="stylesheet" href="/css/app-extras.css" />
+    <link rel="stylesheet" href="/css/responsive.css" />
+  </head>
+  <body>
+    <div class="app-shell">
+      <!-- ===== Sidebar ===== -->
+      <aside class="sidebar" id="sidebar">
+        <a href="dashboard.html" class="brand">
+          <span class="brand-icon"><i class="fa-solid fa-brain"></i></span>
+          MindCare AI
+        </a>
+        <nav class="sidebar-nav">
+          <a href="dashboard.html" data-page="overview"><i class="fa-solid fa-house"></i> Overview</a>
+          <a href="mood.html" data-page="mood"><i class="fa-solid fa-face-smile"></i> Mood Tracker</a>
+          <a href="lifestyle.html" data-page="lifestyle"><i class="fa-solid fa-moon"></i> Lifestyle</a>
+          <a href="chatbot.html" data-page="chatbot"><i class="fa-solid fa-robot"></i> AI Companion</a>
+          <a href="journal.html" data-page="journal"><i class="fa-solid fa-book-open"></i> My Journal</a>
+          <a href="safespace.html" data-page="safespace"><i class="fa-solid fa-people-group"></i> SafeSpace</a>
+          <a href="profile.html" data-page="profile"><i class="fa-solid fa-user"></i> Profile</a>
+          <a href="settings.html" data-page="settings"><i class="fa-solid fa-gear"></i> Settings</a>
+        </nav>
+        <div class="sidebar-footer">
+          <div class="sidebar-user">
+            <span class="avatar avatar-44" data-user-initial>U</span>
+            <div>
+              <div class="name" data-user-name></div>
+              <div class="mail" data-user-email></div>
+            </div>
+          </div>
+          <button class="btn btn-outline btn-sm btn-block" data-logout style="margin-top: 12px">
+            <i class="fa-solid fa-right-from-bracket"></i> Logout
+          </button>
+        </div>
+      </aside>
+      <div class="sidebar-backdrop" id="sidebar-backdrop"></div>
+
+      <!-- ===== Main ===== -->
+      <div class="app-main">
+        <header class="topbar">
+          <button class="icon-btn sidebar-toggle" id="sidebar-toggle" aria-label="Open menu">
+            <i class="fa-solid fa-bars"></i>
+          </button>
+          <div class="topbar-search">
+            <i class="fa-solid fa-magnifying-glass"></i>
+            <input type="text" placeholder="Search your wellness space..." disabled />
+          </div>
+          <div class="topbar-right">
+            <a href="profile.html" class="profile-chip">
+              <span class="avatar avatar-36" data-user-initial>U</span>
+              <div class="greeting">
+                <div class="hi" data-greeting></div>
+                <div class="sub">Take a moment for yourself today.</div>
+              </div>
+            </a>
+          </div>
+        </header>
+
+        <main class="app-content">
+          <div class="page-heading" style="display: flex; justify-content: space-between; align-items: flex-end; gap: 16px; flex-wrap: wrap">
+            <div>
+              <h1>My Journal</h1>
+              <p>A peaceful space for your thoughts — saved only on your device.</p>
+            </div>
+            <button class="btn btn-primary" id="new-entry-btn">
+              <i class="fa-solid fa-feather"></i> New Entry
+            </button>
+          </div>
+
+          <div class="journal-grid">
+            <!-- List panel -->
+            <div class="card journal-list-panel">
+              <div class="journal-filters">
+                <input
+                  type="text"
+                  class="form-control"
+                  id="journal-search"
+                  placeholder="Search entries..."
+                />
+                <select class="form-control" id="journal-mood-filter" style="max-width: 130px">
+                  <option value="">All moods</option>
+                  <option>Happy</option>
+                  <option>Calm</option>
+                  <option>Neutral</option>
+                  <option>Sad</option>
+                  <option>Anxious</option>
+                  <option>Angry</option>
+                  <option>Stressed</option>
+                  <option>Lonely</option>
+                  <option>Tired</option>
+                </select>
+              </div>
+              <div class="journal-list" id="journal-list"></div>
+            </div>
+
+            <!-- Editor panel -->
+            <div class="card editor-panel" id="editor-panel">
+              <div class="editor-meta">
+                <input type="text" id="entry-title" placeholder="Give this entry a title..." maxlength="120" />
+                <select class="form-control" id="entry-mood" style="max-width: 130px">
+                  <option value="">Mood</option>
+                  <option>Happy</option>
+                  <option>Calm</option>
+                  <option>Neutral</option>
+                  <option>Sad</option>
+                  <option>Anxious</option>
+                  <option>Angry</option>
+                  <option>Stressed</option>
+                  <option>Lonely</option>
+                  <option>Tired</option>
+                </select>
+              </div>
+              <div class="muted" id="entry-meta" style="font-size: 0.82rem; margin-bottom: 12px">
+                Not editing — start a new entry or pick one from the list.
+              </div>
+              <textarea class="journal-text" id="entry-text" placeholder="Dear journal..."></textarea>
+              <div style="display: flex; gap: 12px; margin-top: 16px; flex-wrap: wrap">
+                <button class="btn btn-primary" id="save-entry-btn">
+                  <i class="fa-solid fa-check"></i> Save Entry
+                </button>
+                <button class="btn btn-outline" id="cancel-entry-btn">Cancel</button>
+              </div>
+            </div>
+          </div>
+        </main>
+      </div>
+    </div>
+
+    <!-- Delete confirm modal -->
+    <div class="modal-overlay" id="delete-modal">
+      <div class="modal">
+        <h3>Delete this entry?</h3>
+        <p class="modal-sub muted">
+          This journal entry will be permanently removed from your device. This
+          cannot be undone.
+        </p>
+        <div class="modal-actions">
+          <button class="btn btn-outline" data-close-modal>Keep it</button>
+          <button class="btn btn-danger" id="confirm-delete-btn">Delete</button>
+        </div>
+      </div>
+    </div>
+
+    <div id="toast-container"></div>
+    <script type="module" src="/js/pages/journal.js"></script>
+  </body>
+</html>

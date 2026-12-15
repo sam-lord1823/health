@@ -1,0 +1,210 @@
+/* ============================================
+   MindCare AI — Global Styles & Design Tokens
+   ============================================ */
+
+:root {
+  /* Brand palette */
+  --primary: #6c8f86;
+  --primary-dark: #55736c;
+  --primary-light: #8aaea4;
+  --primary-soft: #e6efeb;
+  --secondary: #a8c8b8;
+  --secondary-soft: #eef5f0;
+
+  /* Neutrals */
+  --bg: #f7f9f7;
+  --card: #ffffff;
+  --text: #253632;
+  --text-secondary: #84938e;
+  --border: #e5ebe7;
+
+  /* Accents */
+  --peach: #d9b8a7;
+  --peach-soft: #f7ede7;
+  --lavender: #ddd9ef;
+  --lavender-soft: #f3f1fa;
+  --success: #5fae7e;
+  --warning: #e0a458;
+  --error: #d97b6c;
+
+  /* Gradients */
+  --grad-hero: linear-gradient(135deg, #eaf2ee 0%, #f7f9f7 55%, #f3f1fa 100%);
+  --grad-primary: linear-gradient(135deg, #6c8f86 0%, #8aaea4 100%);
+  --grad-accent: linear-gradient(135deg, #d9b8a7 0%, #ddd9ef 100%);
+
+  /* Effects */
+  --shadow-sm: 0 2px 8px rgba(37, 54, 50, 0.06);
+  --shadow-md: 0 6px 20px rgba(37, 54, 50, 0.08);
+  --shadow-lg: 0 16px 40px rgba(37, 54, 50, 0.12);
+  --radius-sm: 10px;
+  --radius-md: 16px;
+  --radius-lg: 24px;
+
+  /* Typography */
+  --font: 'Inter', system-ui, -apple-system, 'Segoe UI', sans-serif;
+}
+
+/* ---------- Dark theme ---------- */
+[data-theme='dark'] {
+  --bg: #1c2523;
+  --card: #263230;
+  --text: #e8efec;
+  --text-secondary: #9db0a9;
+  --border: #35443f;
+  --primary-soft: #2f403b;
+  --secondary-soft: #2b3a35;
+  --peach-soft: #3a3230;
+  --lavender-soft: #343243;
+  --grad-hero: linear-gradient(135deg, #222e2b 0%, #1c2523 55%, #2a2836 100%);
+  --shadow-sm: 0 2px 8px rgba(0, 0, 0, 0.25);
+  --shadow-md: 0 6px 20px rgba(0, 0, 0, 0.3);
+  --shadow-lg: 0 16px 40px rgba(0, 0, 0, 0.4);
+}
+
+/* ---------- Base ---------- */
+* {
+  margin: 0;
+  padding: 0;
+  box-sizing: border-box;
+}
+
+html {
+  scroll-behavior: smooth;
+}
+
+body {
+  font-family: var(--font);
+  background: var(--bg);
+  color: var(--text);
+  line-height: 1.5;
+  -webkit-font-smoothing: antialiased;
+  transition: background-color 0.3s ease, color 0.3s ease;
+}
+
+img {
+  max-width: 100%;
+  display: block;
+}
+
+a {
+  color: var(--primary);
+  text-decoration: none;
+  transition: color 0.2s ease;
+}
+
+a:hover {
+  color: var(--primary-dark);
+}
+
+h1,
+h2,
+h3,
+h4 {
+  line-height: 1.2;
+  font-weight: 700;
+  color: var(--text);
+}
+
+h1 {
+  font-size: clamp(2.2rem, 5vw, 3.5rem);
+}
+
+h2 {
+  font-size: clamp(1.6rem, 3vw, 2.25rem);
+}
+
+h3 {
+  font-size: 1.25rem;
+}
+
+p {
+  color: var(--text-secondary);
+}
+
+ul {
+  list-style: none;
+}
+
+button {
+  font-family: inherit;
+  cursor: pointer;
+}
+
+input,
+textarea,
+select {
+  font-family: inherit;
+}
+
+/* ---------- Layout helpers ---------- */
+.container {
+  width: min(1180px, 92%);
+  margin-inline: auto;
+}
+
+.section {
+  padding: 88px 0;
+}
+
+.section-head {
+  text-align: center;
+  max-width: 640px;
+  margin: 0 auto 56px;
+}
+
+.section-head p {
+  margin-top: 12px;
+  font-size: 1.05rem;
+}
+
+.text-gradient {
+  background: var(--grad-primary);
+  -webkit-background-clip: text;
+  background-clip: text;
+  -webkit-text-fill-color: transparent;
+}
+
+/* ---------- Scrollbar ---------- */
+::-webkit-scrollbar {
+  width: 10px;
+  height: 10px;
+}
+
+::-webkit-scrollbar-track {
+  background: transparent;
+}
+
+::-webkit-scrollbar-thumb {
+  background: var(--secondary);
+  border-radius: 8px;
+}
+
+/* ---------- Page fade-in ---------- */
+.page-enter {
+  animation: pageFade 0.45s ease both;
+}
+
+@keyframes pageFade {
+  from {
+    opacity: 0;
+    transform: translateY(12px);
+  }
+  to {
+    opacity: 1;
+    transform: translateY(0);
+  }
+}
+
+/* ---------- Utilities ---------- */
+.text-center {
+  text-align: center;
+}
+
+.muted {
+  color: var(--text-secondary);
+}
+
+[data-theme='dark'] .footer,
+[data-theme='dark'] .auth-page {
+  color-scheme: dark;
+}

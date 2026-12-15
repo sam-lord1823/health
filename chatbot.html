@@ -1,0 +1,146 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>AI Companion — MindCare AI</title>
+    <link rel="preconnect" href="https://fonts.googleapis.com" />
+    <link
+      href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap"
+      rel="stylesheet"
+    />
+    <link
+      rel="stylesheet"
+      href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.2/css/all.min.css"
+    />
+    <link rel="stylesheet" href="/css/style.css" />
+    <link rel="stylesheet" href="/css/components.css" />
+    <link rel="stylesheet" href="/css/dashboard.css" />
+    <link rel="stylesheet" href="/css/app-extras.css" />
+    <link rel="stylesheet" href="/css/responsive.css" />
+  </head>
+  <body>
+    <div class="app-shell">
+      <!-- ===== Sidebar ===== -->
+      <aside class="sidebar" id="sidebar">
+        <a href="dashboard.html" class="brand">
+          <span class="brand-icon"><i class="fa-solid fa-brain"></i></span>
+          MindCare AI
+        </a>
+        <nav class="sidebar-nav">
+          <a href="dashboard.html" data-page="overview"><i class="fa-solid fa-house"></i> Overview</a>
+          <a href="mood.html" data-page="mood"><i class="fa-solid fa-face-smile"></i> Mood Tracker</a>
+          <a href="lifestyle.html" data-page="lifestyle"><i class="fa-solid fa-moon"></i> Lifestyle</a>
+          <a href="chatbot.html" data-page="chatbot"><i class="fa-solid fa-robot"></i> AI Companion</a>
+          <a href="journal.html" data-page="journal"><i class="fa-solid fa-book-open"></i> My Journal</a>
+          <a href="safespace.html" data-page="safespace"><i class="fa-solid fa-people-group"></i> SafeSpace</a>
+          <a href="profile.html" data-page="profile"><i class="fa-solid fa-user"></i> Profile</a>
+          <a href="settings.html" data-page="settings"><i class="fa-solid fa-gear"></i> Settings</a>
+        </nav>
+        <div class="sidebar-footer">
+          <div class="sidebar-user">
+            <span class="avatar avatar-44" data-user-initial>U</span>
+            <div>
+              <div class="name" data-user-name></div>
+              <div class="mail" data-user-email></div>
+            </div>
+          </div>
+          <button class="btn btn-outline btn-sm btn-block" data-logout style="margin-top: 12px">
+            <i class="fa-solid fa-right-from-bracket"></i> Logout
+          </button>
+        </div>
+      </aside>
+      <div class="sidebar-backdrop" id="sidebar-backdrop"></div>
+
+      <!-- ===== Main ===== -->
+      <div class="app-main">
+        <header class="topbar">
+          <button class="icon-btn sidebar-toggle" id="sidebar-toggle" aria-label="Open menu">
+            <i class="fa-solid fa-bars"></i>
+          </button>
+          <div class="topbar-search">
+            <i class="fa-solid fa-magnifying-glass"></i>
+            <input type="text" placeholder="Search your wellness space..." disabled />
+          </div>
+          <div class="topbar-right">
+            <a href="profile.html" class="profile-chip">
+              <span class="avatar avatar-36" data-user-initial>U</span>
+              <div class="greeting">
+                <div class="hi" data-greeting></div>
+                <div class="sub">Take a moment for yourself today.</div>
+              </div>
+            </a>
+          </div>
+        </header>
+
+        <main class="app-content">
+          <div class="page-heading">
+            <h1>MindCare AI Companion</h1>
+            <p>A gentle space to talk, reflect, and feel heard.</p>
+          </div>
+
+          <div class="safety-note">
+            <strong>Please note:</strong> This companion is a frontend demonstration
+            with predefined supportive responses — it is not a licensed mental-health
+            professional and cannot provide diagnosis or treatment. If you are in
+            immediate danger or thinking of harming yourself, please contact your
+            local emergency services or a crisis helpline right away.
+          </div>
+
+          <div class="chat-layout">
+            <!-- History sidebar -->
+            <div class="card chat-history-panel">
+              <div class="panel-title">
+                <h3>Conversations</h3>
+                <button class="btn btn-soft btn-sm" id="new-conv-btn">
+                  <i class="fa-solid fa-plus"></i> New
+                </button>
+              </div>
+              <div class="chat-history-list" id="conv-list"></div>
+              <button class="btn btn-outline btn-sm btn-block" id="clear-conv-btn" style="margin-top: 12px">
+                <i class="fa-solid fa-trash-can"></i> Clear conversation
+              </button>
+            </div>
+
+            <!-- Chat window -->
+            <div class="card chat-window">
+              <div class="chat-header">
+                <span class="avatar avatar-44" style="background: var(--grad-primary); color: #fff">
+                  <i class="fa-solid fa-robot"></i>
+                </span>
+                <div>
+                  <div style="font-weight: 700">MindCare AI Companion</div>
+                  <div style="font-size: 0.78rem" class="muted">
+                    <span class="status"></span> Always here to listen
+                  </div>
+                </div>
+              </div>
+
+              <div class="chat-messages" id="chat-messages"></div>
+
+              <div style="padding: 0 22px">
+                <div class="starters" id="starters"></div>
+              </div>
+
+              <div class="chat-input-row">
+                <input
+                  type="text"
+                  id="chat-input"
+                  placeholder="Type a message..."
+                  maxlength="500"
+                  autocomplete="off"
+                />
+                <button class="btn btn-primary" id="send-btn" aria-label="Send message" style="border-radius: 999px; padding: 13px 22px">
+                  <i class="fa-solid fa-paper-plane"></i>
+                </button>
+              </div>
+            </div>
+          </div>
+        </main>
+      </div>
+    </div>
+
+    <div id="toast-container"></div>
+    <script type="module" src="/js/pages/chatbot.js"></script>
+  </body>
+</html>

@@ -1,0 +1,151 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>Create Account — MindCare AI</title>
+    <link rel="preconnect" href="https://fonts.googleapis.com" />
+    <link
+      href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap"
+      rel="stylesheet"
+    />
+    <link
+      rel="stylesheet"
+      href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.2/css/all.min.css"
+    />
+    <link rel="stylesheet" href="/css/style.css" />
+    <link rel="stylesheet" href="/css/components.css" />
+    <link rel="stylesheet" href="/css/auth.css" />
+    <link rel="stylesheet" href="/css/responsive.css" />
+  </head>
+  <body>
+    <div class="auth-page">
+      <div class="auth-visual">
+        <img
+          src="https://images.pexels.com/photos/5990946/pexels-photo-5990946.jpeg?auto=compress&cs=tinysrgb&h=650&w=940"
+          alt="A woman stretching comfortably in a bright minimal bedroom"
+        />
+        <div class="visual-quote">
+          "Take a deep breath. You're exactly where you need to be."
+          <span>Welcome to your calm corner of the internet</span>
+        </div>
+      </div>
+
+      <div class="auth-panel">
+        <a href="index.html" class="auth-brand">
+          <span class="brand-icon"><i class="fa-solid fa-brain"></i></span>
+          MindCare AI
+        </a>
+
+        <div class="auth-card">
+          <h1>Create your account</h1>
+          <p>Start your journey to a calmer, more mindful you.</p>
+
+          <div class="alert" id="register-alert"></div>
+
+          <form id="register-form" novalidate>
+            <div class="form-group">
+              <label for="name">Full name</label>
+              <input
+                type="text"
+                id="name"
+                class="form-control"
+                placeholder="Your name"
+                autocomplete="name"
+              />
+              <div class="field-error"></div>
+            </div>
+
+            <div class="form-group">
+              <label for="email">Email</label>
+              <input
+                type="email"
+                id="email"
+                class="form-control"
+                placeholder="you@example.com"
+                autocomplete="email"
+              />
+              <div class="field-error"></div>
+            </div>
+
+            <div class="form-group">
+              <label for="password">Password</label>
+              <div class="password-wrap">
+                <input
+                  type="password"
+                  id="password"
+                  class="form-control"
+                  placeholder="At least 6 characters"
+                  autocomplete="new-password"
+                />
+                <button
+                  type="button"
+                  class="toggle-pass"
+                  aria-label="Show or hide password"
+                >
+                  <i class="fa-regular fa-eye"></i>
+                </button>
+              </div>
+              <div class="field-error"></div>
+            </div>
+
+            <div class="form-group">
+              <label for="confirm">Confirm password</label>
+              <input
+                type="password"
+                id="confirm"
+                class="form-control"
+                placeholder="Repeat your password"
+                autocomplete="new-password"
+              />
+              <div class="field-error"></div>
+            </div>
+
+            <div class="form-group">
+              <label class="checkbox-row">
+                <input type="checkbox" id="agree" />
+                <span>
+                  I agree to the <a href="#" id="agree-privacy">Privacy Policy</a> and
+                  understand MindCare AI is a wellness demo, not medical care.
+                </span>
+              </label>
+              <div class="field-error"></div>
+            </div>
+
+            <button type="submit" class="btn btn-primary btn-block">
+              Create Account
+            </button>
+          </form>
+
+          <div class="auth-alt">
+            Already have an account? <a href="login.html">Log in</a>
+          </div>
+        </div>
+
+        <p class="demo-note">
+          This is a frontend demo using localStorage. Demo authentication is not
+          secure production authentication.
+        </p>
+      </div>
+    </div>
+
+    <!-- Privacy modal -->
+    <div class="modal-overlay" id="privacy-modal">
+      <div class="modal">
+        <h3>Privacy Policy (Demo)</h3>
+        <p class="modal-sub muted">Last updated: December 2026</p>
+        <p style="font-size: 0.94rem; line-height: 1.7">
+          MindCare AI stores all demo data locally in your browser using localStorage.
+          Nothing is sent to any server. Clearing your browser data or using "Clear
+          demo data" in Settings will permanently remove everything.
+        </p>
+        <div class="modal-actions">
+          <button class="btn btn-soft" data-close-modal>Close</button>
+        </div>
+      </div>
+    </div>
+
+    <div id="toast-container"></div>
+    <script type="module" src="/js/pages/register.js"></script>
+  </body>
+</html>

@@ -1,0 +1,232 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>Dashboard — MindCare AI</title>
+    <link rel="preconnect" href="https://fonts.googleapis.com" />
+    <link
+      href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap"
+      rel="stylesheet"
+    />
+    <link
+      rel="stylesheet"
+      href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.2/css/all.min.css"
+    />
+    <link rel="stylesheet" href="/css/style.css" />
+    <link rel="stylesheet" href="/css/components.css" />
+    <link rel="stylesheet" href="/css/dashboard.css" />
+    <link rel="stylesheet" href="/css/responsive.css" />
+    <script src="https://cdn.jsdelivr.net/npm/chart.js@4.4.3/dist/chart.umd.min.js"></script>
+  </head>
+  <body>
+    <div class="app-shell">
+      <!-- ===== Sidebar ===== -->
+      <aside class="sidebar" id="sidebar">
+        <a href="dashboard.html" class="brand">
+          <span class="brand-icon"><i class="fa-solid fa-brain"></i></span>
+          MindCare AI
+        </a>
+        <nav class="sidebar-nav">
+          <a href="dashboard.html" data-page="overview"><i class="fa-solid fa-house"></i> Overview</a>
+          <a href="mood.html" data-page="mood"><i class="fa-solid fa-face-smile"></i> Mood Tracker</a>
+          <a href="lifestyle.html" data-page="lifestyle"><i class="fa-solid fa-moon"></i> Lifestyle</a>
+          <a href="chatbot.html" data-page="chatbot"><i class="fa-solid fa-robot"></i> AI Companion</a>
+          <a href="journal.html" data-page="journal"><i class="fa-solid fa-book-open"></i> My Journal</a>
+          <a href="safespace.html" data-page="safespace"><i class="fa-solid fa-people-group"></i> SafeSpace</a>
+          <a href="experts.html" data-page="experts"><i class="fa-solid fa-user-doctor"></i> Expert Care</a>
+          <a href="profile.html" data-page="profile"><i class="fa-solid fa-user"></i> Profile</a>
+          <a href="settings.html" data-page="settings"><i class="fa-solid fa-gear"></i> Settings</a>
+        </nav>
+        <div class="sidebar-footer">
+          <div class="sidebar-user">
+            <span class="avatar avatar-44" data-user-initial>U</span>
+            <div>
+              <div class="name" data-user-name></div>
+              <div class="mail" data-user-email></div>
+            </div>
+          </div>
+          <button class="btn btn-outline btn-sm btn-block" data-logout style="margin-top: 12px">
+            <i class="fa-solid fa-right-from-bracket"></i> Logout
+          </button>
+        </div>
+      </aside>
+      <div class="sidebar-backdrop" id="sidebar-backdrop"></div>
+
+      <!-- ===== Main ===== -->
+      <div class="app-main">
+        <header class="topbar">
+          <button class="icon-btn sidebar-toggle" id="sidebar-toggle" aria-label="Open menu">
+            <i class="fa-solid fa-bars"></i>
+          </button>
+          <div class="topbar-search">
+            <i class="fa-solid fa-magnifying-glass"></i>
+            <input type="text" id="global-search" placeholder="Search journal entries..." />
+          </div>
+          <div class="topbar-right">
+            <div class="notification-wrap">
+              <button class="icon-btn" id="notif-btn" aria-label="Notifications">
+                <i class="fa-regular fa-bell"></i>
+                <span class="notification-badge">3</span>
+              </button>
+              <div class="notification-panel" id="notification-panel">
+                <h4>Notifications</h4>
+                <div class="notification-item">
+                  <i class="fa-solid fa-face-smile"></i>
+                  <span>How are you feeling today? Take a moment to check in.</span>
+                </div>
+                <div class="notification-item">
+                  <i class="fa-solid fa-pen-to-square"></i>
+                  <span>Your journal is waiting — a thought a day keeps the clutter away.</span>
+                </div>
+                <div class="notification-item">
+                  <i class="fa-solid fa-droplet"></i>
+                  <span>Remember to stay hydrated — small sips add up.</span>
+                </div>
+              </div>
+            </div>
+            <a href="profile.html" class="profile-chip">
+              <span class="avatar avatar-36" data-user-initial>U</span>
+              <div class="greeting">
+                <div class="hi" data-greeting></div>
+                <div class="sub">Take a moment for yourself today.</div>
+              </div>
+            </a>
+          </div>
+        </header>
+
+        <main class="app-content">
+          <div class="page-heading">
+            <h1><span data-greeting></span></h1>
+            <p>Take a moment for yourself today.</p>
+          </div>
+
+          <!-- Stat cards -->
+          <div class="stat-grid">
+            <div class="card stat-card card-hover">
+              <div class="stat-icon i-primary"><i class="fa-solid fa-face-smile"></i></div>
+              <div>
+                <div class="stat-value" id="stat-mood">—</div>
+                <div class="stat-label">Today's Mood</div>
+              </div>
+            </div>
+            <div class="card stat-card card-hover">
+              <div class="stat-icon i-lavender"><i class="fa-solid fa-bed"></i></div>
+              <div>
+                <div class="stat-value" id="stat-sleep">—</div>
+                <div class="stat-label">Sleep Duration</div>
+              </div>
+            </div>
+            <div class="card stat-card card-hover">
+              <div class="stat-icon i-peach"><i class="fa-solid fa-droplet"></i></div>
+              <div>
+                <div class="stat-value" id="stat-water">—</div>
+                <div class="stat-label">Water Intake</div>
+              </div>
+            </div>
+            <div class="card stat-card card-hover">
+              <div class="stat-icon i-primary"><i class="fa-solid fa-gauge-high"></i></div>
+              <div>
+                <div class="stat-value" id="stat-stress">—</div>
+                <div class="stat-label">Stress Check-in</div>
+              </div>
+            </div>
+          </div>
+
+          <!-- Charts and panels -->
+          <div class="panel-grid">
+            <div class="card col-8">
+              <div class="panel-title">
+                <h3>Weekly Mood Trend</h3>
+                <a href="mood.html" class="badge">View tracker</a>
+              </div>
+              <div class="chart-wrap">
+                <canvas id="mood-chart"></canvas>
+              </div>
+            </div>
+
+            <div class="card col-4">
+              <div class="panel-title">
+                <h3>Sleep This Week</h3>
+                <a href="lifestyle.html" class="badge">Lifestyle</a>
+              </div>
+              <div class="chart-wrap sm">
+                <canvas id="sleep-chart"></canvas>
+              </div>
+            </div>
+
+            <div class="card col-4">
+              <div class="panel-title"><h3>Quick Mood Check-in</h3></div>
+              <p style="font-size: 0.9rem; margin-bottom: 16px">
+                How are you feeling right now?
+              </p>
+              <div id="quick-moods" style="display: flex; flex-wrap: wrap; gap: 10px"></div>
+            </div>
+
+            <div class="card col-4">
+              <div class="panel-title"><h3>Daily Wellness Suggestion</h3></div>
+              <div class="suggestion-banner" style="padding: 20px">
+                <i class="fa-solid fa-lightbulb"></i>
+                <div>
+                  <h3 id="suggestion-title" style="font-size: 1rem">Pause &amp; breathe</h3>
+                  <p id="suggestion-text" style="font-size: 0.88rem">
+                    Take three slow, deep breaths and notice how you feel.
+                  </p>
+                </div>
+              </div>
+              <p style="font-size: 0.82rem; margin-top: 14px" class="muted">
+                Suggestions are simple wellness tips, not medical advice.
+              </p>
+            </div>
+
+            <div class="card col-4">
+              <div class="panel-title"><h3>AI Companion</h3></div>
+              <p style="font-size: 0.92rem; margin-bottom: 18px">
+                Need to talk it out? Your companion is here to listen — no judgment, ever.
+              </p>
+              <a href="chatbot.html" class="btn btn-primary btn-block">
+                <i class="fa-solid fa-comment-dots"></i> Open Companion
+              </a>
+              <div style="margin-top: 14px; text-align: center">
+                <a href="safespace.html" class="badge lavender">
+                  <i class="fa-solid fa-people-group"></i> Or visit SafeSpace
+                </a>
+              </div>
+            </div>
+
+            <div class="card col-6 expert-cta-card">
+              <div class="panel-title"><h3>Talk to an expert</h3><i class="fa-solid fa-user-doctor dashboard-card-icon"></i></div>
+              <p style="font-size: 0.92rem; margin-bottom: 18px">
+                When you want human support, browse expert profiles and request a private conversation.
+              </p>
+              <a href="experts.html" class="btn btn-soft btn-block">
+                <i class="fa-solid fa-calendar-check"></i> Explore expert care
+              </a>
+            </div>
+
+            <div class="card col-6">
+              <div class="panel-title">
+                <h3>Lifestyle Overview</h3>
+                <a href="lifestyle.html" class="badge">Edit</a>
+              </div>
+              <div class="chart-wrap sm">
+                <canvas id="lifestyle-chart"></canvas>
+              </div>
+            </div>
+
+            <div class="card col-6">
+              <div class="panel-title">
+                <h3>Recent Journal Entries</h3>
+                <a href="journal.html" class="badge">All entries</a>
+              </div>
+              <div id="recent-journal"></div>
+            </div>
+          </div>
+        </main>
+      </div>
+    </div>
+
+    <div id="toast-container"></div>
+    <script type="module" src="/js/pages/dashboard.js"></script>
+  </body>
+</html>

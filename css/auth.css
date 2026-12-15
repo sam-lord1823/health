@@ -1,0 +1,132 @@
+/* ============================================
+   MindCare AI — Auth Pages (login / register)
+   ============================================ */
+
+.auth-page {
+  min-height: 100vh;
+  display: flex;
+  background: var(--grad-hero);
+}
+
+.auth-visual {
+  flex: 1;
+  position: relative;
+  display: none;
+}
+
+.auth-visual img {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+}
+
+.auth-visual .visual-quote {
+  position: absolute;
+  bottom: 40px;
+  left: 40px;
+  right: 40px;
+  background: rgba(255, 255, 255, 0.85);
+  backdrop-filter: blur(8px);
+  border-radius: var(--radius-md);
+  padding: 20px 24px;
+  font-weight: 600;
+  color: var(--text);
+  box-shadow: var(--shadow-md);
+  font-size: 0.98rem;
+}
+
+.auth-visual .visual-quote span {
+  display: block;
+  font-size: 0.82rem;
+  font-weight: 500;
+  color: var(--text-secondary);
+  margin-top: 4px;
+}
+
+.auth-panel {
+  width: min(520px, 100%);
+  margin-inline: auto;
+  display: flex;
+  flex-direction: column;
+  justify-content: center;
+  padding: 40px 32px;
+  background: var(--bg);
+}
+
+.auth-card {
+  background: var(--card);
+  border: 1px solid var(--border);
+  border-radius: var(--radius-lg);
+  box-shadow: var(--shadow-md);
+  padding: 38px 34px;
+  margin-top: 28px;
+}
+
+.auth-brand {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  font-weight: 800;
+  font-size: 1.15rem;
+  color: var(--text);
+}
+
+.auth-card h1 {
+  font-size: 1.7rem;
+  margin-bottom: 8px;
+}
+
+.auth-card > p {
+  margin-bottom: 24px;
+  font-size: 0.95rem;
+}
+
+.auth-row {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  margin-bottom: 20px;
+  flex-wrap: wrap;
+}
+
+.auth-alt {
+  text-align: center;
+  margin-top: 22px;
+  font-size: 0.92rem;
+  color: var(--text-secondary);
+}
+
+.demo-hint {
+  margin-top: 18px;
+  padding: 12px 16px;
+  background: var(--lavender-soft);
+  border: 1px dashed var(--lavender);
+  border-radius: var(--radius-sm);
+  font-size: 0.84rem;
+  color: var(--text-secondary);
+  line-height: 1.6;
+}
+
+.demo-hint code {
+  background: var(--card);
+  padding: 1px 7px;
+  border-radius: 6px;
+  color: var(--primary-dark);
+  font-size: 0.8rem;
+}
+
+.demo-note {
+  text-align: center;
+  font-size: 0.8rem;
+  color: var(--text-secondary);
+  margin-top: 20px;
+}
+
+@media (min-width: 980px) {
+  .auth-visual {
+    display: block;
+  }
+}

@@ -1,0 +1,112 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>Login — MindCare AI</title>
+    <link rel="preconnect" href="https://fonts.googleapis.com" />
+    <link
+      href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap"
+      rel="stylesheet"
+    />
+    <link
+      rel="stylesheet"
+      href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.2/css/all.min.css"
+    />
+    <link rel="stylesheet" href="/css/style.css" />
+    <link rel="stylesheet" href="/css/components.css" />
+    <link rel="stylesheet" href="/css/auth.css" />
+    <link rel="stylesheet" href="/css/responsive.css" />
+  </head>
+  <body>
+    <div class="auth-page">
+      <div class="auth-visual">
+        <img
+          src="https://images.pexels.com/photos/6724449/pexels-photo-6724449.jpeg?auto=compress&cs=tinysrgb&h=650&w=940"
+          alt="A serene moment as a woman relaxes by a window"
+        />
+        <div class="visual-quote">
+          "Almost everything will work again if you unplug it for a few minutes —
+          including you."
+          <span>&mdash; Anne Lamott</span>
+        </div>
+      </div>
+
+      <div class="auth-panel">
+        <a href="index.html" class="auth-brand">
+          <span class="brand-icon"><i class="fa-solid fa-brain"></i></span>
+          MindCare AI
+        </a>
+
+        <div class="auth-card">
+          <h1>Welcome back</h1>
+          <p>Log in to continue your wellness journey.</p>
+
+          <div class="alert" id="login-alert"></div>
+
+          <form id="login-form" novalidate>
+            <div class="form-group">
+              <label for="email">Email</label>
+              <input
+                type="email"
+                id="email"
+                class="form-control"
+                placeholder="you@example.com"
+                autocomplete="email"
+              />
+              <div class="field-error"></div>
+            </div>
+
+            <div class="form-group">
+              <label for="password">Password</label>
+              <div class="password-wrap">
+                <input
+                  type="password"
+                  id="password"
+                  class="form-control"
+                  placeholder="Your password"
+                  autocomplete="current-password"
+                />
+                <button
+                  type="button"
+                  class="toggle-pass"
+                  aria-label="Show or hide password"
+                >
+                  <i class="fa-regular fa-eye"></i>
+                </button>
+              </div>
+              <div class="field-error"></div>
+            </div>
+
+            <div class="auth-row">
+              <label class="checkbox-row" style="margin: 0">
+                <input type="checkbox" id="remember" />
+                <span>Remember me</span>
+              </label>
+              <a href="#" id="forgot-link">Forgot password?</a>
+            </div>
+
+            <button type="submit" class="btn btn-primary btn-block">Login</button>
+          </form>
+
+          <div class="auth-alt">
+            New here? <a href="register.html">Create an account</a>
+          </div>
+
+          <div class="demo-hint">
+            <strong>Demo account:</strong> use email <code>demo@mindcare.ai</code> with
+            password <code>demo1234</code> — or register your own.
+          </div>
+        </div>
+
+        <p class="demo-note">
+          This is a frontend demo using localStorage. Demo authentication is not
+          secure production authentication.
+        </p>
+      </div>
+    </div>
+
+    <div id="toast-container"></div>
+    <script type="module" src="/js/pages/login.js"></script>
+  </body>
+</html>

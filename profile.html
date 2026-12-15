@@ -1,0 +1,144 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>Profile — MindCare AI</title>
+    <link rel="preconnect" href="https://fonts.googleapis.com" />
+    <link
+      href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap"
+      rel="stylesheet"
+    />
+    <link
+      rel="stylesheet"
+      href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.2/css/all.min.css"
+    />
+    <link rel="stylesheet" href="/css/style.css" />
+    <link rel="stylesheet" href="/css/components.css" />
+    <link rel="stylesheet" href="/css/dashboard.css" />
+    <link rel="stylesheet" href="/css/responsive.css" />
+  </head>
+  <body>
+    <div class="app-shell">
+      <!-- ===== Sidebar ===== -->
+      <aside class="sidebar" id="sidebar">
+        <a href="dashboard.html" class="brand">
+          <span class="brand-icon"><i class="fa-solid fa-brain"></i></span>
+          MindCare AI
+        </a>
+        <nav class="sidebar-nav">
+          <a href="dashboard.html" data-page="overview"><i class="fa-solid fa-house"></i> Overview</a>
+          <a href="mood.html" data-page="mood"><i class="fa-solid fa-face-smile"></i> Mood Tracker</a>
+          <a href="lifestyle.html" data-page="lifestyle"><i class="fa-solid fa-moon"></i> Lifestyle</a>
+          <a href="chatbot.html" data-page="chatbot"><i class="fa-solid fa-robot"></i> AI Companion</a>
+          <a href="journal.html" data-page="journal"><i class="fa-solid fa-book-open"></i> My Journal</a>
+          <a href="safespace.html" data-page="safespace"><i class="fa-solid fa-people-group"></i> SafeSpace</a>
+          <a href="profile.html" data-page="profile"><i class="fa-solid fa-user"></i> Profile</a>
+          <a href="settings.html" data-page="settings"><i class="fa-solid fa-gear"></i> Settings</a>
+        </nav>
+        <div class="sidebar-footer">
+          <div class="sidebar-user">
+            <span class="avatar avatar-44" data-user-initial>U</span>
+            <div>
+              <div class="name" data-user-name></div>
+              <div class="mail" data-user-email></div>
+            </div>
+          </div>
+          <button class="btn btn-outline btn-sm btn-block" data-logout style="margin-top: 12px">
+            <i class="fa-solid fa-right-from-bracket"></i> Logout
+          </button>
+        </div>
+      </aside>
+      <div class="sidebar-backdrop" id="sidebar-backdrop"></div>
+
+      <!-- ===== Main ===== -->
+      <div class="app-main">
+        <header class="topbar">
+          <button class="icon-btn sidebar-toggle" id="sidebar-toggle" aria-label="Open menu">
+            <i class="fa-solid fa-bars"></i>
+          </button>
+          <div class="topbar-search">
+            <i class="fa-solid fa-magnifying-glass"></i>
+            <input type="text" placeholder="Search your wellness space..." disabled />
+          </div>
+          <div class="topbar-right">
+            <a href="profile.html" class="profile-chip">
+              <span class="avatar avatar-36" data-user-initial>U</span>
+              <div class="greeting">
+                <div class="hi" data-greeting></div>
+                <div class="sub">Take a moment for yourself today.</div>
+              </div>
+            </a>
+          </div>
+        </header>
+
+        <main class="app-content">
+          <div class="page-heading">
+            <h1>Profile</h1>
+            <p>Your details and personal preferences.</p>
+          </div>
+
+          <div class="panel-grid">
+            <div class="card col-5" style="text-align: center">
+              <span class="avatar avatar-72" id="profile-avatar" style="margin: 0 auto 16px; width: 84px; height: 84px; font-size: 1.8rem">U</span>
+              <h2 id="profile-name" style="font-size: 1.4rem"></h2>
+              <p id="profile-email" style="font-size: 0.92rem; margin-top: 4px"></p>
+              <span class="badge" style="margin-top: 12px">
+                <i class="fa-solid fa-leaf"></i> Wellness journey member
+              </span>
+              <div class="disclaimer" style="text-align: left">
+                <strong>Privacy note:</strong> your profile is stored only in this
+                browser as part of the demo.
+              </div>
+            </div>
+
+            <div class="card col-7">
+              <div class="panel-title"><h3>Edit Profile</h3></div>
+              <div class="alert" id="profile-alert"></div>
+              <form id="profile-form" novalidate>
+                <div class="form-group">
+                  <label for="pf-name">Full name</label>
+                  <input type="text" id="pf-name" class="form-control" placeholder="Your name" />
+                  <div class="field-error"></div>
+                </div>
+                <div class="form-group">
+                  <label for="pf-email">Email</label>
+                  <input type="email" id="pf-email" class="form-control" placeholder="you@example.com" />
+                  <div class="field-error"></div>
+                </div>
+
+                <div class="panel-title" style="margin-top: 8px">
+                  <h3>Personal Preferences</h3>
+                </div>
+                <div class="form-group">
+                  <label for="pf-pref-morning">Preferred check-in time</label>
+                  <select class="form-control" id="pf-pref-morning">
+                    <option value="morning">Morning</option>
+                    <option value="afternoon">Afternoon</option>
+                    <option value="evening">Evening</option>
+                  </select>
+                </div>
+                <div class="form-group">
+                  <label for="pf-pref-goal">Daily wellness goal</label>
+                  <select class="form-control" id="pf-pref-goal">
+                    <option>Track my mood daily</option>
+                    <option>Sleep better</option>
+                    <option>Stress less</option>
+                    <option>Journal regularly</option>
+                  </select>
+                </div>
+
+                <button type="submit" class="btn btn-primary">
+                  <i class="fa-solid fa-check"></i> Save Changes
+                </button>
+              </form>
+            </div>
+          </div>
+        </main>
+      </div>
+    </div>
+
+    <div id="toast-container"></div>
+    <script type="module" src="/js/pages/profile.js"></script>
+  </body>
+</html>

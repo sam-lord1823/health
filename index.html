@@ -1,0 +1,396 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>MindCare AI — Your Mind Deserves Care</title>
+    <link rel="preconnect" href="https://fonts.googleapis.com" />
+    <link
+      href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap"
+      rel="stylesheet"
+    />
+    <link
+      rel="stylesheet"
+      href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.2/css/all.min.css"
+    />
+    <link rel="stylesheet" href="/css/style.css" />
+    <link rel="stylesheet" href="/css/components.css" />
+    <link rel="stylesheet" href="/css/landing.css" />
+    <link rel="stylesheet" href="/css/responsive.css" />
+    <meta property="og:image" content="https://bolt.new/static/og_default.png">
+    <meta name="twitter:card" content="summary_large_image">
+    <meta name="twitter:image" content="https://bolt.new/static/og_default.png">
+  </head>
+  <body>
+    <!-- ===== Navbar ===== -->
+    <header class="public-nav">
+      <div class="container nav-inner">
+        <a href="index.html" class="brand">
+          <span class="brand-icon"><i class="fa-solid fa-brain"></i></span>
+          MindCare AI
+        </a>
+        <nav class="nav-links">
+          <a href="#home">Home</a>
+          <a href="#features">Features</a>
+          <a href="#about">About</a>
+          <a href="#faq">FAQ</a>
+        </nav>
+        <div class="nav-cta">
+          <a href="login.html" class="btn btn-outline btn-sm">Login</a>
+          <a href="register.html" class="btn btn-primary btn-sm">Get Started</a>
+          <button class="icon-btn" data-theme-toggle aria-label="Toggle theme">
+            <i class="fa-solid fa-moon"></i>
+          </button>
+          <button class="hamburger" id="hamburger" aria-label="Open menu">
+            <i class="fa-solid fa-bars"></i>
+          </button>
+        </div>
+      </div>
+    </header>
+
+    <!-- Mobile drawer -->
+    <div class="mobile-drawer" id="mobile-drawer">
+      <div class="drawer-bg"></div>
+      <nav class="drawer-panel">
+        <button class="icon-btn drawer-close" id="drawer-close" aria-label="Close menu">
+          <i class="fa-solid fa-xmark"></i>
+        </button>
+        <a href="#home">Home</a>
+        <a href="#features">Features</a>
+        <a href="#about">About</a>
+        <a href="#faq">FAQ</a>
+        <a href="login.html">Login</a>
+        <a href="register.html" class="btn btn-primary btn-block">Get Started</a>
+      </nav>
+    </div>
+
+    <!-- ===== Hero ===== -->
+    <section class="hero" id="home">
+      <div class="container hero-inner">
+        <div>
+          <span class="badge"><i class="fa-solid fa-leaf"></i> Your daily mental wellness companion</span>
+          <h1 style="margin-top: 18px">Your Mind <span class="text-gradient">Deserves Care.</span></h1>
+          <p class="lead">
+            Understand your emotions, build healthier habits, and find a safe space to
+            express yourself.
+          </p>
+          <div class="hero-cta">
+            <a href="register.html" class="btn btn-primary">Start Your Journey</a>
+            <a href="#features" class="btn btn-outline">Explore Features</a>
+          </div>
+          <div class="hero-stats">
+            <div>
+              <div class="num" data-count="12000">0</div>
+              <div class="lbl">Moods logged</div>
+            </div>
+            <div>
+              <div class="num" data-count="3400">0</div>
+              <div class="lbl">Journal entries</div>
+            </div>
+            <div>
+              <div class="num" data-count="98">0</div>
+              <div class="lbl">% feel more aware</div>
+            </div>
+          </div>
+        </div>
+        <div class="hero-visual">
+          <img
+            src="https://images.pexels.com/photos/8261172/pexels-photo-8261172.jpeg?auto=compress&cs=tinysrgb&h=650&w=940"
+            alt="A woman relaxing peacefully in soft morning light"
+          />
+          <div class="float-chip chip-1"><i class="fa-solid fa-face-smile"></i> Mood tracked today</div>
+          <div class="float-chip chip-2"><i class="fa-solid fa-heart"></i> Wellness streak: 7 days</div>
+        </div>
+      </div>
+    </section>
+
+    <!-- ===== Features ===== -->
+    <section class="section" id="features">
+      <div class="container">
+        <div class="section-head">
+          <h2>Everything your mind needs, in one place</h2>
+          <p>Five gentle tools that work together to help you understand yourself better.</p>
+        </div>
+        <div class="features-grid">
+          <div class="card card-hover feature-card">
+            <div class="feature-icon"><i class="fa-solid fa-robot"></i></div>
+            <h3>AI Mental Wellness Companion</h3>
+            <p>A supportive chat companion that listens, reflects, and offers gentle guidance whenever you need to talk.</p>
+          </div>
+          <div class="card card-hover feature-card">
+            <div class="feature-icon peach"><i class="fa-solid fa-face-smile"></i></div>
+            <h3>Daily Mood Tracking</h3>
+            <p>Log how you feel in seconds and watch beautiful trends reveal your emotional patterns over time.</p>
+          </div>
+          <div class="card card-hover feature-card">
+            <div class="feature-icon lavender"><i class="fa-solid fa-moon"></i></div>
+            <h3>Lifestyle Insights</h3>
+            <p>Track sleep, hydration, work-life balance and activity, with simple suggestions for a healthier routine.</p>
+          </div>
+          <div class="card card-hover feature-card">
+            <div class="feature-icon"><i class="fa-solid fa-book-open"></i></div>
+            <h3>Personal Journal</h3>
+            <p>A peaceful, private space to write, reflect, and revisit the moments that shape your days.</p>
+          </div>
+          <div class="card card-hover feature-card">
+            <div class="feature-icon lavender"><i class="fa-solid fa-people-group"></i></div>
+            <h3>SafeSpace Peer Support</h3>
+            <p>Connect with anonymous, empathetic listeners in a moderated space — because being heard matters.</p>
+          </div>
+          <a href="login.html" class="card card-hover feature-card">
+            <div class="feature-icon peach"><i class="fa-solid fa-user-doctor"></i></div>
+            <h3>Expert Care &amp; Appointments</h3>
+            <p>After signing in, explore supportive expert profiles and request a private conversation at a time that works for you.</p>
+          </a>
+        </div>
+      </div>
+    </section>
+
+    <!-- ===== How it works ===== -->
+    <section class="section" id="about" style="background: var(--card)">
+      <div class="container">
+        <div class="section-head">
+          <h2>How It Works</h2>
+          <p>Three simple steps to start caring for your mind, every day.</p>
+        </div>
+        <div class="how-grid">
+          <div class="card card-hover how-card">
+            <div class="step-num">1</div>
+            <h3>Create your space</h3>
+            <p>Sign up in seconds and set up a private wellness space that is entirely yours.</p>
+          </div>
+          <div class="card card-hover how-card">
+            <div class="step-num">2</div>
+            <h3>Check in daily</h3>
+            <p>Log your mood, sleep, and habits in under a minute with friendly guided trackers.</p>
+          </div>
+          <div class="card card-hover how-card">
+            <div class="step-num">3</div>
+            <h3>Grow with insights</h3>
+            <p>Watch trends emerge, get gentle suggestions, and talk it out with your AI companion.</p>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- ===== Why MindCare AI ===== -->
+    <section class="section">
+      <div class="container why-wrap">
+        <div>
+          <span class="badge lavender"><i class="fa-solid fa-shield-heart"></i> Why MindCare AI</span>
+          <h2 style="margin: 16px 0 26px">Designed with empathy, built for you</h2>
+          <ul class="why-list">
+            <li>
+              <i class="fa-solid fa-lock"></i>
+              <div>
+                <strong>Private by design</strong>
+                <span>Your reflections stay yours. Data stays on your device in this demo.</span>
+              </div>
+            </li>
+            <li>
+              <i class="fa-solid fa-wand-magic-sparkles"></i>
+              <div>
+                <strong>Guidance without judgment</strong>
+                <span>Gentle, rule-based suggestions — never labels, never diagnoses.</span>
+              </div>
+            </li>
+            <li>
+              <i class="fa-solid fa-chart-line"></i>
+              <div>
+                <strong>Insights you can see</strong>
+                <span>Beautiful charts turn daily check-ins into patterns you can act on.</span>
+              </div>
+            </li>
+            <li>
+              <i class="fa-solid fa-hand-holding-heart"></i>
+              <div>
+                <strong>Always there</strong>
+                <span>Whether it's 3 PM or 3 AM, your companion and journal are a tap away.</span>
+              </div>
+            </li>
+          </ul>
+        </div>
+        <div class="why-visual">
+          <img
+            src="https://images.pexels.com/photos/5390734/pexels-photo-5390734.jpeg?auto=compress&cs=tinysrgb&h=650&w=940"
+            alt="A calm morning moment with a candle and blanket"
+          />
+        </div>
+      </div>
+    </section>
+
+    <!-- ===== Testimonials ===== -->
+    <section class="section" style="background: var(--card)">
+      <div class="container">
+        <div class="section-head">
+          <h2>Loved by people like you</h2>
+          <p>Kind words from our early community members.</p>
+        </div>
+        <div class="testi-grid">
+          <div class="card card-hover testi-card">
+            <div class="stars">
+              <i class="fa-solid fa-star"></i><i class="fa-solid fa-star"></i><i class="fa-solid fa-star"></i><i class="fa-solid fa-star"></i><i class="fa-solid fa-star"></i>
+            </div>
+            <blockquote>"The mood tracker helped me notice patterns I never saw before. I finally understand my stressful weeks."</blockquote>
+            <div class="who">
+              <span class="avatar avatar-44">A</span>
+              <div>
+                <div class="name">Ananya R.</div>
+                <div class="role">Student</div>
+              </div>
+            </div>
+          </div>
+          <div class="card card-hover testi-card">
+            <div class="stars">
+              <i class="fa-solid fa-star"></i><i class="fa-solid fa-star"></i><i class="fa-solid fa-star"></i><i class="fa-solid fa-star"></i><i class="fa-solid fa-star"></i>
+            </div>
+            <blockquote>"The AI companion feels like talking to a kind friend at 2 AM. It never judges, it just listens."</blockquote>
+            <div class="who">
+              <span class="avatar avatar-44">R</span>
+              <div>
+                <div class="name">Rahul M.</div>
+                <div class="role">Software Engineer</div>
+              </div>
+            </div>
+          </div>
+          <div class="card card-hover testi-card">
+            <div class="stars">
+              <i class="fa-solid fa-star"></i><i class="fa-solid fa-star"></i><i class="fa-solid fa-star"></i><i class="fa-solid fa-star"></i><i class="fa-solid fa-star-half-stroke"></i>
+            </div>
+            <blockquote>"Journaling used to feel like a chore. Now it's the calmest five minutes of my day."</blockquote>
+            <div class="who">
+              <span class="avatar avatar-44">S</span>
+              <div>
+                <div class="name">Sneha K.</div>
+                <div class="role">Designer</div>
+              </div>
+            </div>
+          </div>
+        </div>
+        <p class="demo-label">* Testimonials above are fictional and shown for demonstration purposes only.</p>
+      </div>
+    </section>
+
+    <!-- ===== FAQ ===== -->
+    <section class="section" id="faq">
+      <div class="container">
+        <div class="section-head">
+          <h2>Frequently Asked Questions</h2>
+          <p>Everything you might be wondering about MindCare AI.</p>
+        </div>
+        <div class="faq-list">
+          <div class="faq-item">
+            <button class="faq-q">Is MindCare AI free to use?<i class="fa-solid fa-chevron-down"></i></button>
+            <div class="faq-a"><p>Yes — this demo version is completely free. All your data is stored locally in your browser, and there is nothing to install.</p></div>
+          </div>
+          <div class="faq-item">
+            <button class="faq-q">Is my data private?<i class="fa-solid fa-chevron-down"></i></button>
+            <div class="faq-a"><p>In this demo, everything you write — moods, journal entries, chats — is saved only on your own device and never leaves it. Clearing demo data from Settings removes it permanently.</p></div>
+          </div>
+          <div class="faq-item">
+            <button class="faq-q">Is this a replacement for therapy?<i class="fa-solid fa-chevron-down"></i></button>
+            <div class="faq-a"><p>No. MindCare AI is a self-reflection and wellness tool. It does not diagnose, treat, or replace professional mental-health care. If you are struggling, please reach out to a qualified professional.</p></div>
+          </div>
+          <div class="faq-item">
+            <button class="faq-q">Is the AI companion a real person or a real AI?<i class="fa-solid fa-chevron-down"></i></button>
+            <div class="faq-a"><p>The companion in this demo uses predefined supportive responses generated by simple keyword matching. It is a demonstration, not a licensed mental-health professional.</p></div>
+          </div>
+          <div class="faq-item">
+            <button class="faq-q">What is SafeSpace?<i class="fa-solid fa-chevron-down"></i></button>
+            <div class="faq-a"><p>SafeSpace is a peer-support concept where you can talk to an anonymous listener. In this demo no real person is connected — the matching and conversation are simulated to show the experience.</p></div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- ===== CTA ===== -->
+    <section class="section">
+      <div class="container">
+        <div class="cta-band">
+          <h2>Ready to put your mind first?</h2>
+          <p>Join thousands building healthier habits, one gentle check-in at a time.</p>
+          <div class="hero-cta" style="justify-content: center">
+            <a href="register.html" class="btn btn-primary">Start Your Journey</a>
+            <a href="login.html" class="btn btn-outline">I already have an account</a>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- ===== Footer ===== -->
+    <footer class="footer">
+      <div class="container">
+        <div class="footer-grid">
+          <div>
+            <a href="index.html" class="brand" style="margin-bottom: 14px">
+              <span class="brand-icon"><i class="fa-solid fa-brain"></i></span>
+              MindCare AI
+            </a>
+            <p style="font-size: 0.92rem; max-width: 300px">
+              Your daily companion for mood tracking, reflection, and calm.
+            </p>
+          </div>
+          <div>
+            <h4>Product</h4>
+            <ul class="footer-links">
+              <li><a href="#features">Features</a></li>
+              <li><a href="dashboard.html">Dashboard</a></li>
+              <li><a href="chatbot.html">AI Companion</a></li>
+              <li><a href="safespace.html">SafeSpace</a></li>
+            </ul>
+          </div>
+          <div>
+            <h4>Company</h4>
+            <ul class="footer-links">
+              <li><a href="#about">About</a></li>
+              <li><a href="#faq">FAQ</a></li>
+              <li><a href="#" id="privacy-link">Privacy Policy</a></li>
+            </ul>
+          </div>
+          <div>
+            <h4>Account</h4>
+            <ul class="footer-links">
+              <li><a href="login.html">Login</a></li>
+              <li><a href="register.html">Register</a></li>
+            </ul>
+          </div>
+        </div>
+        <div class="disclaimer">
+          <strong>Mental-health disclaimer:</strong> MindCare AI is a wellness
+          self-reflection tool, not a medical device. It does not provide medical
+          advice, diagnosis, or treatment. If you are in distress or thinking about
+          harming yourself, please contact a local crisis line or emergency services
+          immediately.
+        </div>
+        <div class="footer-bottom">
+          <span>&copy; 2026 MindCare AI. Demo project for educational purposes.</span>
+          <span>
+            <a href="#" id="privacy-link-2">Privacy</a> &middot;
+            <a href="#" id="disclaimer-link">Disclaimer</a>
+          </span>
+        </div>
+      </div>
+    </footer>
+
+    <!-- Privacy modal -->
+    <div class="modal-overlay" id="privacy-modal">
+      <div class="modal">
+        <h3>Privacy Policy (Demo)</h3>
+        <p class="modal-sub muted">Last updated: December 2026</p>
+        <p style="font-size: 0.94rem; line-height: 1.7">
+          MindCare AI stores all demo data — your account, moods, lifestyle entries,
+          journal, and chats — locally in your browser using localStorage. Nothing is
+          sent to any server. Clearing your browser data or using "Clear demo data" in
+          Settings will permanently remove everything. This demo is not intended for
+          production use and does not follow real-world data-protection regulations.
+        </p>
+        <div class="modal-actions">
+          <button class="btn btn-soft" data-close-modal>Close</button>
+        </div>
+      </div>
+    </div>
+
+    <div id="toast-container"></div>
+    <script type="module" src="/js/pages/landing.js"></script>
+  </body>
+</html>

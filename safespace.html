@@ -1,0 +1,197 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>SafeSpace — MindCare AI</title>
+    <link rel="preconnect" href="https://fonts.googleapis.com" />
+    <link
+      href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap"
+      rel="stylesheet"
+    />
+    <link
+      rel="stylesheet"
+      href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.2/css/all.min.css"
+    />
+    <link rel="stylesheet" href="/css/style.css" />
+    <link rel="stylesheet" href="/css/components.css" />
+    <link rel="stylesheet" href="/css/dashboard.css" />
+    <link rel="stylesheet" href="/css/app-extras.css" />
+    <link rel="stylesheet" href="/css/responsive.css" />
+  </head>
+  <body>
+    <div class="app-shell">
+      <!-- ===== Sidebar ===== -->
+      <aside class="sidebar" id="sidebar">
+        <a href="dashboard.html" class="brand">
+          <span class="brand-icon"><i class="fa-solid fa-brain"></i></span>
+          MindCare AI
+        </a>
+        <nav class="sidebar-nav">
+          <a href="dashboard.html" data-page="overview"><i class="fa-solid fa-house"></i> Overview</a>
+          <a href="mood.html" data-page="mood"><i class="fa-solid fa-face-smile"></i> Mood Tracker</a>
+          <a href="lifestyle.html" data-page="lifestyle"><i class="fa-solid fa-moon"></i> Lifestyle</a>
+          <a href="chatbot.html" data-page="chatbot"><i class="fa-solid fa-robot"></i> AI Companion</a>
+          <a href="journal.html" data-page="journal"><i class="fa-solid fa-book-open"></i> My Journal</a>
+          <a href="safespace.html" data-page="safespace"><i class="fa-solid fa-people-group"></i> SafeSpace</a>
+          <a href="profile.html" data-page="profile"><i class="fa-solid fa-user"></i> Profile</a>
+          <a href="settings.html" data-page="settings"><i class="fa-solid fa-gear"></i> Settings</a>
+        </nav>
+        <div class="sidebar-footer">
+          <div class="sidebar-user">
+            <span class="avatar avatar-44" data-user-initial>U</span>
+            <div>
+              <div class="name" data-user-name></div>
+              <div class="mail" data-user-email></div>
+            </div>
+          </div>
+          <button class="btn btn-outline btn-sm btn-block" data-logout style="margin-top: 12px">
+            <i class="fa-solid fa-right-from-bracket"></i> Logout
+          </button>
+        </div>
+      </aside>
+      <div class="sidebar-backdrop" id="sidebar-backdrop"></div>
+
+      <!-- ===== Main ===== -->
+      <div class="app-main">
+        <header class="topbar">
+          <button class="icon-btn sidebar-toggle" id="sidebar-toggle" aria-label="Open menu">
+            <i class="fa-solid fa-bars"></i>
+          </button>
+          <div class="topbar-search">
+            <i class="fa-solid fa-magnifying-glass"></i>
+            <input type="text" placeholder="Search your wellness space..." disabled />
+          </div>
+          <div class="topbar-right">
+            <a href="profile.html" class="profile-chip">
+              <span class="avatar avatar-36" data-user-initial>U</span>
+              <div class="greeting">
+                <div class="hi" data-greeting></div>
+                <div class="sub">Take a moment for yourself today.</div>
+              </div>
+            </a>
+          </div>
+        </header>
+
+        <main class="app-content">
+          <!-- ===== Stage 1: intro ===== -->
+          <div id="safespace-intro">
+            <div class="page-heading">
+              <h1>You are not alone.</h1>
+              <p>Sometimes, being heard makes all the difference.</p>
+            </div>
+
+            <div class="safety-note">
+              <strong>Demo notice:</strong> SafeSpace in this demo is fully simulated.
+              No real person is connected, no calls happen, and nothing you do here is
+              sent to anyone. It exists to demonstrate the experience.
+            </div>
+
+            <div class="panel-grid">
+              <div class="card col-7">
+                <div class="panel-title"><h3>Find a Listener</h3></div>
+                <p style="font-size: 0.94rem; margin-bottom: 18px">
+                  Choose what you'd like to talk about, and we'll match you with a
+                  compassionate listener.
+                </p>
+                <div class="form-group">
+                  <label for="listener-pref">Listening preference</label>
+                  <select class="form-control" id="listener-pref">
+                    <option>Someone who has faced similar feelings</option>
+                    <option>A calm, patient listener</option>
+                    <option>Someone practical and solution-focused</option>
+                    <option>No preference</option>
+                  </select>
+                </div>
+                <div class="form-group">
+                  <label for="topic-pref">What's on your mind? (optional)</label>
+                  <input type="text" class="form-control" id="topic-pref" placeholder="e.g. stress at work, feeling low..." />
+                </div>
+                <button class="btn btn-primary" id="find-listener-btn">
+                  <i class="fa-solid fa-headphones"></i> Find a Listener
+                </button>
+              </div>
+
+              <div class="card col-5">
+                <div class="panel-title"><h3>Safety Guidelines</h3></div>
+                <ul style="display: flex; flex-direction: column; gap: 14px; font-size: 0.9rem">
+                  <li><i class="fa-solid fa-shield-halved" style="color: var(--primary)"></i> Stay anonymous — never share personal details.</li>
+                  <li><i class="fa-solid fa-hand" style="color: var(--primary)"></i> Be kind. Listeners are volunteers, not therapists.</li>
+                  <li><i class="fa-solid fa-ban" style="color: var(--primary)"></i> No harassment, hate, or harmful advice.</li>
+                  <li><i class="fa-solid fa-triangle-exclamation" style="color: var(--warning)"></i> In crisis? Contact local emergency services, not SafeSpace.</li>
+                </ul>
+              </div>
+
+              <div class="col-12">
+                <div class="panel-title" style="margin-bottom: 8px">
+                  <h3 style="font-size: 1rem">Compassionate Listeners</h3>
+                </div>
+                <p class="muted" style="font-size: 0.86rem; margin-bottom: 18px">
+                  Example listener profiles (fictional demo profiles).
+                </p>
+                <div class="listener-grid" id="listener-grid"></div>
+              </div>
+            </div>
+          </div>
+
+          <!-- ===== Stage 2: searching ===== -->
+          <div id="safespace-searching" style="display: none">
+            <div class="card searching-stage">
+              <div class="pulse-ring"><i class="fa-solid fa-headphones"></i></div>
+              <h2>Finding your listener...</h2>
+              <p class="muted" style="margin-top: 10px">
+                Looking for someone calm and kind who matches your preference.
+              </p>
+            </div>
+          </div>
+
+          <!-- ===== Stage 3: session ===== -->
+          <div id="safespace-session" style="display: none">
+            <div class="chat-layout">
+              <div class="card" style="height: auto">
+                <div class="panel-title"><h3>Your Listener</h3></div>
+                <div style="text-align: center; padding: 10px 0">
+                  <span class="avatar avatar-72" style="margin: 0 auto 14px" id="listener-avatar">N</span>
+                  <h3 id="listener-name"></h3>
+                  <p style="font-size: 0.85rem; margin-top: 4px" id="listener-bio"></p>
+                  <div style="display: flex; gap: 6px; justify-content: center; margin: 14px 0; flex-wrap: wrap" id="listener-topics"></div>
+                </div>
+                <div style="display: flex; flex-direction: column; gap: 10px; margin-top: 10px">
+                  <button class="btn btn-outline btn-sm" id="report-btn">
+                    <i class="fa-solid fa-flag"></i> Report user
+                  </button>
+                  <button class="btn btn-outline btn-sm" id="block-btn">
+                    <i class="fa-solid fa-ban"></i> Block user
+                  </button>
+                  <button class="btn btn-danger btn-sm" id="end-session-btn">
+                    <i class="fa-solid fa-phone-slash"></i> End session
+                  </button>
+                </div>
+              </div>
+
+              <div class="card chat-window">
+                <div class="chat-header">
+                  <span class="status"></span>
+                  <div>
+                    <div style="font-weight: 700">Listening session</div>
+                    <div style="font-size: 0.78rem" class="muted">Demo conversation — no real person</div>
+                  </div>
+                </div>
+                <div class="chat-messages" id="ss-messages"></div>
+                <div class="chat-input-row">
+                  <input type="text" id="ss-input" placeholder="Type a message..." maxlength="500" />
+                  <button class="btn btn-primary" id="ss-send-btn" aria-label="Send" style="border-radius: 999px; padding: 13px 22px">
+                    <i class="fa-solid fa-paper-plane"></i>
+                  </button>
+                </div>
+              </div>
+            </div>
+          </div>
+        </main>
+      </div>
+    </div>
+
+    <div id="toast-container"></div>
+    <script type="module" src="/js/pages/safespace.js"></script>
+  </body>
+</html>
