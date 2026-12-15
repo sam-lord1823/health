@@ -5,7 +5,7 @@
    ============================================ */
 
 import { getCurrentUser, getPreferences, savePreferences, seedDemoData } from './storage.js';
-import { logout } from './auth.js';
+import { logout, refreshSession } from './auth.js';
 
 /* ---------- Theme (applied before paint to avoid flash) ---------- */
 export function applyTheme() {
@@ -121,10 +121,15 @@ export function initAppShell(activePage) {
 
   // Logout buttons.
   document.querySelectorAll('[data-logout]').forEach((btn) => {
-    btn.addEventListener('click', () => {
-      logout();
+    btn.addEventListener('click', async () => {
+      await logout();
       window.location.href = 'index.html';
     });
+  });
+
+  // The local cache said "signed in", but Supabase has the final word.
+  refreshSession().then((session) => {
+    if (!session) window.location.href = 'login.html';
   });
 
   // Page fade-in.

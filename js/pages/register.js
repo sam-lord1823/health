@@ -1,4 +1,4 @@
-/* Register page: validation + demo account creation. */
+/* Register page: validation + Supabase Auth sign-up. */
 
 import {
   register,
@@ -31,7 +31,7 @@ document.getElementById('agree-privacy').addEventListener('click', (e) => {
   document.getElementById('privacy-modal').classList.add('open');
 });
 
-form.addEventListener('submit', (e) => {
+form.addEventListener('submit', async (e) => {
   e.preventDefault();
   clearAlert(alertBox);
 
@@ -64,9 +64,14 @@ form.addEventListener('submit', (e) => {
 
   if (!valid) return;
 
-  const result = register(nameInput.value, emailInput.value, passwordInput.value);
+  const submitBtn = form.querySelector('button[type="submit"]');
+  submitBtn.disabled = true;
+  const result = await register(nameInput.value, emailInput.value, passwordInput.value);
+  submitBtn.disabled = false;
+
   if (!result.ok) {
-    showAlert(alertBox, result.error);
+    // Still an account, just one that needs an email confirmation first.
+    showAlert(alertBox, result.error, result.pendingConfirmation ? 'info' : 'error');
     return;
   }
 

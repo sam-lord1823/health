@@ -1,7 +1,9 @@
-/* Login page: validation + demo authentication. */
+/* Login page: validation + Supabase Auth. */
 
 import {
   login,
+  requestPasswordReset,
+  isLoggedIn,
   validateEmail,
   setFieldError,
   showAlert,
@@ -9,7 +11,6 @@ import {
   bindPasswordToggle,
 } from '../auth.js';
 import { applyTheme, showToast, initModals } from '../main.js';
-import { isLoggedIn } from '../auth.js';
 
 applyTheme();
 bindPasswordToggle();
@@ -22,8 +23,9 @@ const form = document.getElementById('login-form');
 const alertBox = document.getElementById('login-alert');
 const emailInput = document.getElementById('email');
 const passwordInput = document.getElementById('password');
+const submitBtn = form.querySelector('button[type="submit"]');
 
-form.addEventListener('submit', (e) => {
+form.addEventListener('submit', async (e) => {
   e.preventDefault();
   clearAlert(alertBox);
 
@@ -41,8 +43,9 @@ form.addEventListener('submit', (e) => {
 
   if (!valid) return;
 
-  const remember = document.getElementById('remember').checked;
-  const result = login(emailInput.value, passwordInput.value, remember);
+  submitBtn.disabled = true;
+  const result = await login(emailInput.value, passwordInput.value);
+  submitBtn.disabled = false;
 
   if (!result.ok) {
     showAlert(alertBox, result.error);
@@ -53,12 +56,32 @@ form.addEventListener('submit', (e) => {
   setTimeout(() => (window.location.href = 'dashboard.html'), 600);
 });
 
-/* Forgot password — friendly demo interaction. */
-document.getElementById('forgot-link').addEventListener('click', (e) => {
+/* Forgot password — Supabase emails a reset link. */
+document.getElementById('forgot-link').addEventListener('click', async (e) => {
   e.preventDefault();
+  clearAlert(alertBox);
+
+  const email = emailInput.value.trim();
+
+  if (!validateEmail(email)) {
+    showAlert(
+      alertBox,
+      'Type your email address in the field above first, then click "Forgot password?" again.',
+      'info'
+    );
+    return;
+  }
+
+  const result = await requestPasswordReset(email);
+
+  if (!result.ok) {
+    showAlert(alertBox, result.error);
+    return;
+  }
+
   showAlert(
     alertBox,
-    'This is a demo — password recovery is not available. Use the demo account: demo@mindcare.ai / demo1234.',
-    'info'
+    `If an account exists for ${email}, a password-reset link is on its way. Check your inbox.`,
+    'success'
   );
 });

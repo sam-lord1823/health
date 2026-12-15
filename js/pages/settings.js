@@ -64,15 +64,16 @@ document.getElementById('clear-data-btn').addEventListener('click', () => {
   document.getElementById('clear-modal').classList.add('open');
 });
 
-document.getElementById('confirm-clear-btn').addEventListener('click', () => {
+document.getElementById('confirm-clear-btn').addEventListener('click', async () => {
   clearAllData();
   closeModal('clear-modal');
+  await logout();
   showToast('All demo data cleared.', 'success');
   setTimeout(() => (window.location.href = 'index.html'), 900);
 });
 
 /* ---------- Logout ---------- */
-document.getElementById('logout-btn').addEventListener('click', () => {
-  logout();
+document.getElementById('logout-btn').addEventListener('click', async () => {
+  await logout();
   window.location.href = 'index.html';
 });

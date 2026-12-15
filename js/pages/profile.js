@@ -5,13 +5,8 @@ import {
   showToast,
   applyTheme,
 } from '../main.js';
-import { getProfile, saveProfile, getPreferences, savePreferences } from '../storage.js';
-import {
-  getAccounts,
-  saveAccounts,
-  getCurrentUser,
-  saveData,
-} from '../storage.js';
+import { getProfile, saveProfile, getPreferences, savePreferences, saveData } from '../storage.js';
+import { supabase } from '../supabase.js';
 import { validateEmail, setFieldError, showAlert, clearAlert } from '../auth.js';
 
 applyTheme();
@@ -42,7 +37,7 @@ if (user) {
   fillProfile();
 
   /* ---------- Save ---------- */
-  document.getElementById('profile-form').addEventListener('submit', (e) => {
+  document.getElementById('profile-form').addEventListener('submit', async (e) => {
     e.preventDefault();
     clearAlert(alertBox);
 
@@ -62,16 +57,8 @@ if (user) {
 
     if (!valid) return;
 
-    const oldEmail = profile.email;
-
-    // Update stored account credentials (demo).
-    const accounts = getAccounts();
-    const account = accounts[oldEmail];
-    if (account) {
-      delete accounts[oldEmail];
-      accounts[email.toLowerCase()] = { name, password: account.password };
-      saveAccounts(accounts);
-    }
+    // Keep the Supabase user record in step with the profile name.
+    if (supabase) await supabase.auth.updateUser({ data: { name } });
 
     const updated = {
       ...profile,

@@ -96,15 +96,6 @@ export function saveProfile(profile) {
   saveData('profile', profile);
 }
 
-/** Registered demo accounts: { email: {name, password} } */
-export function getAccounts() {
-  return getData('accounts', {});
-}
-
-export function saveAccounts(accounts) {
-  saveData('accounts', accounts);
-}
-
 /** App preferences (theme, notifications, privacy). */
 export function getPreferences() {
   return getData('preferences', {
