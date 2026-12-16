@@ -1,4 +1,6 @@
-/* Chatbot: predefined supportive responses, typing animation, history. */
+/* Chatbot: sends each user message to the n8n AI webhook (POST) and renders
+   the reply that comes back. No canned responses — every answer is generated
+   by the workflow. */
 
 import {
   initAppShell,
@@ -8,146 +10,218 @@ import {
 } from '../main.js';
 import {
   getConversations,
-  saveConversations,
+  createConversation,
+  saveConversation,
+  deleteConversation,
 } from '../storage.js';
 
 applyTheme();
 const user = initAppShell('chatbot');
 
-/* ---------- Response engine (keyword matching) ---------- */
-const RESPONSES = [
-  {
-    keywords: ['stress', 'stressed', 'overwhelm', 'pressure', 'burnout'],
-    replies: [
-      "I'm sorry you're feeling stressed. That sounds heavy to carry. Sometimes naming what's stressing us takes a little of its power away. What's weighing on you most right now?",
-      'Stress can build up quietly until it feels like too much. Have you had a real break today, even a short one?',
-    ],
-  },
-  {
-    keywords: ['sleep', 'insomnia', 'tired', 'exhausted', 'rest'],
-    replies: [
-      'Rest matters so much for how we feel. A calm wind-down routine — dim lights, no screens, slow breathing — can gently signal your body it\u2019s safe to rest. What does your evening usually look like?',
-      'Being tired all the time is your mind asking for care, not more effort. Try keeping a consistent sleep time for a few nights and notice how you feel.',
-    ],
-  },
-  {
-    keywords: ['lonely', 'alone', 'isolated', 'no one', 'nobody'],
-    replies: [
-      'Feeling lonely can be really painful, and I\u2019m glad you told me. You reached out here, and that took courage. Would you like to write about it in your journal, or visit SafeSpace to feel a bit more connected?',
-      'Loneliness is something so many of us feel but rarely say out loud. Thank you for sharing it with me. What would feeling a little more connected look like for you?',
-    ],
-  },
-  {
-    keywords: ['anxious', 'anxiety', 'worry', 'worried', 'nervous', 'panic'],
-    replies: [
-      'Anxiety can make everything feel urgent. Let\u2019s slow down together: try breathing in for 4 seconds, holding for 7, and out for 8. Even two rounds can help your body settle.',
-      'It sounds like your mind is working hard to protect you. What\u2019s one small thing within your control right now that might bring a little ease?',
-    ],
-  },
-  {
-    keywords: ['sad', 'down', 'unhappy', 'depress', 'cry', 'low'],
-    replies: [
-      'I\u2019m really sorry you\u2019re feeling this way. Your feelings are valid, and it\u2019s okay to not be okay. Would you like to put some of it into words? I\u2019m listening.',
-      'Thank you for trusting me with that. Low days are hard. Be gentle with yourself today — small comforts count.',
-    ],
-  },
-  {
-    keywords: ['happy', 'good', 'great', 'excited', 'grateful', 'wonderful'],
-    replies: [
-      'That\u2019s wonderful to hear! I\u2019d love to hear more — what made today feel good?',
-      'Love that energy. Maybe capture this moment in your journal so future-you can look back on it.',
-    ],
-  },
-  {
-    keywords: ['angry', 'mad', 'furious', 'frustrated', 'annoyed'],
-    replies: [
-      'Anger often shows up when something important to us feels threatened. It\u2019s okay to feel it. What do you think triggered it?',
-      'That sounds frustrating. Sometimes naming the feeling out loud — like you just did — takes a little heat out of it.',
-    ],
-  },
-  {
-    keywords: ['talk', 'listen', 'share', 'someone', 'about something'],
-    replies: [
-      'Of course you can talk to me. This is your space — no judgment, no rushing. What\u2019s on your mind?',
-      'I\u2019m here and I\u2019m listening. Take your time; start wherever feels right.',
-    ],
-  },
-  {
-    keywords: ['journal', 'write', 'writing'],
-    replies: [
-      'Journaling is a beautiful way to untangle thoughts. Even three sentences can help. You can open My Journal from the sidebar whenever you\u2019re ready.',
-    ],
-  },
-  {
-    keywords: ['hello', 'hi', 'hey', 'good morning', 'good evening'],
-    replies: [
-      `Hello${user ? ' ' + user.name : ''}! It\u2019s good to see you. How are you feeling today?`,
-      'Hi there! I\u2019m glad you stopped by. What\u2019s on your mind?',
-    ],
-  },
-  {
-    keywords: ['thank', 'thanks'],
-    replies: [
-      'You\u2019re very welcome. Taking time for your mind is something to be proud of.',
-    ],
-  },
-];
+/* ============================================================
+   n8n AI backend
+   ============================================================ */
+const WEBHOOK_URL =
+  'https://srijita.app.n8n.cloud/webhook/00c86dbe-f723-4e31-ab71-0f8d1f9e64ab';
 
-const FALLBACKS = [
-  'I hear you. Tell me a little more about that — I\u2019m listening.',
-  'That sounds important. How has it been affecting your day?',
-  'Thank you for sharing that with me. What would feel most helpful right now — talking it through, or finding a moment of calm?',
-];
+/* An AI model answers behind this webhook, so allow a generous window. */
+const REQUEST_TIMEOUT_MS = 60000;
 
-const CRISIS_REPLY =
-  'I\u2019m really glad you told me. Please remember: you deserve support from people who can truly help. If you are in immediate danger or having thoughts of harming yourself, please reach out to your local emergency services or a crisis helpline right now. You matter.';
+/* Pull the assistant's text out of whatever shape the workflow returns.
+   This workflow answers with [{ output: "…" }]. */
+function extractReply(data) {
+  if (data == null) return null;
+  if (typeof data === 'string') return data.trim() || null;
 
-const hasCrisisSignals = (text) =>
-  /(suicide|kill myself|end it all|self[- ]?harm|hurt myself|don'?t want to (live|be here))/i.test(
-    text
-  );
-
-function generateReply(text) {
-  const lower = text.toLowerCase();
-  if (hasCrisisSignals(lower)) return CRISIS_REPLY;
-
-  const matches = RESPONSES.filter((r) =>
-    r.keywords.some((k) => lower.includes(k))
-  );
-  if (matches.length) {
-    const pick = matches[Math.floor(Math.random() * matches.length)];
-    return pick.replies[Math.floor(Math.random() * pick.replies.length)];
+  if (Array.isArray(data)) {
+    for (const item of data) {
+      const text = extractReply(item);
+      if (text) return text;
+    }
+    return null;
   }
-  return FALLBACKS[Math.floor(Math.random() * FALLBACKS.length)];
+
+  if (typeof data === 'object') {
+    for (const key of ['output', 'text', 'reply', 'message', 'response', 'answer']) {
+      const value = data[key];
+      if (typeof value === 'string' && value.trim()) return value.trim();
+    }
+  }
+  return null;
 }
 
-/* ---------- State ---------- */
-let conversations = getConversations();
-let activeId = conversations[0]?.id || null;
+/* POST the message and resolve with the assistant's reply text.
+   Throws a user-readable Error when the webhook can't be used. */
+async function requestAIReply(text) {
+  const controller = new AbortController();
+  const timer = setTimeout(() => controller.abort(), REQUEST_TIMEOUT_MS);
+
+  try {
+    const res = await fetch(WEBHOOK_URL, {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify({ message: text, chatInput: text }),
+      signal: controller.signal,
+    });
+
+    if (!res.ok) {
+      throw new Error(`The AI service replied with an error (HTTP ${res.status}).`);
+    }
+
+    const raw = (await res.text()).trim();
+    if (!raw) throw new Error('The AI service returned an empty response.');
+
+    let data;
+    try {
+      data = JSON.parse(raw);
+    } catch {
+      data = raw;
+    }
+
+    const reply = extractReply(data);
+    if (!reply) throw new Error('The AI service did not return any reply text.');
+    return reply;
+  } finally {
+    clearTimeout(timer);
+  }
+}
+
+/* ============================================================
+   Markdown → HTML (the AI answers in Markdown)
+   ============================================================ */
+const escapeHtml = (text) =>
+  String(text).replace(
+    /[&<>"']/g,
+    (ch) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[ch])
+  );
+
+/* Bold, italics and inline code. Input is already HTML-escaped. */
+const inlineMarkdown = (text) =>
+  text
+    .replace(/`([^`]+)`/g, '<code>$1</code>')
+    .replace(/\*\*([^*]+)\*\*/g, '<strong>$1</strong>')
+    .replace(/(^|[^*])\*([^*]+)\*/g, '$1<em>$2</em>');
+
+/* Headings, lists, rules and paragraphs. */
+function renderMarkdown(markdown) {
+  const lines = escapeHtml(markdown).split(/\r?\n/);
+  const html = [];
+  let listType = null;
+
+  const closeList = () => {
+    if (listType) {
+      html.push(`</${listType}>`);
+      listType = null;
+    }
+  };
+
+  for (const rawLine of lines) {
+    const line = rawLine.trim();
+
+    if (!line) {
+      closeList();
+      continue;
+    }
+
+    // Rule: ***, --- or ___
+    if (/^([-*_])\1{2,}$/.test(line)) {
+      closeList();
+      html.push('<hr />');
+      continue;
+    }
+
+    // Heading: ### Something
+    const heading = /^(#{1,6})\s+(.*)$/.exec(line);
+    if (heading) {
+      closeList();
+      const level = Math.min(heading[1].length + 2, 6);
+      html.push(`<h${level}>${inlineMarkdown(heading[2])}</h${level}>`);
+      continue;
+    }
+
+    // Bullet: * item, - item, + item
+    const bullet = /^[-*+]\s+(.*)$/.exec(line);
+    if (bullet) {
+      if (listType !== 'ul') {
+        closeList();
+        html.push('<ul>');
+        listType = 'ul';
+      }
+      html.push(`<li>${inlineMarkdown(bullet[1])}</li>`);
+      continue;
+    }
+
+    // Numbered: 1. item
+    const numbered = /^\d+[.)]\s+(.*)$/.exec(line);
+    if (numbered) {
+      if (listType !== 'ol') {
+        closeList();
+        html.push('<ol>');
+        listType = 'ol';
+      }
+      html.push(`<li>${inlineMarkdown(numbered[1])}</li>`);
+      continue;
+    }
+
+    closeList();
+    html.push(`<p>${inlineMarkdown(line)}</p>`);
+  }
+
+  closeList();
+  return html.join('');
+}
+
+/* ============================================================
+   State
+   ============================================================ */
+let conversations = [];
+let activeId = null;
+let sending = false;
 
 const messagesEl = document.getElementById('chat-messages');
 const inputEl = document.getElementById('chat-input');
+const sendBtn = document.getElementById('send-btn');
 const listEl = document.getElementById('conv-list');
+const statusTextEl = document.getElementById('chat-status-text');
 
 const activeConv = () => conversations.find((c) => c.id === activeId);
+const userInitial = user ? user.name.charAt(0).toUpperCase() : 'U';
 
-/* ---------- Rendering ---------- */
-function messageHTML(msg, isUser) {
+/* ============================================================
+   Rendering
+   ============================================================ */
+function messageHTML(msg) {
+  const time = `<div class="msg-time">${escapeHtml(msg.time)}</div>`;
+
+  if (msg.role === 'user') {
+    return `
+      <div class="msg-row user">
+        <div>
+          <div class="msg-bubble">${escapeHtml(msg.text)}</div>
+          ${time}
+        </div>
+        <span class="avatar avatar-36" data-user-initial>${escapeHtml(msg.initial)}</span>
+      </div>`;
+  }
+
+  const body = msg.error
+    ? `<div class="msg-bubble error-bubble"><i class="fa-solid fa-triangle-exclamation"></i> ${escapeHtml(msg.text)}</div>`
+    : `<div class="msg-bubble md-body">${renderMarkdown(msg.text)}</div>`;
+
   return `
-    <div class="msg-row ${isUser ? 'user' : 'assistant'}">
-      ${
-        isUser
-          ? `<div><div class="msg-bubble">${msg.text}</div><div class="msg-time">${msg.time}</div></div>
-             <span class="avatar avatar-36" data-user-initial>${msg.initial}</span>`
-          : `<span class="avatar avatar-36" style="background: var(--grad-primary); color: #fff"><i class="fa-solid fa-robot"></i></span>
-             <div><div class="msg-bubble">${msg.text}</div><div class="msg-time">${msg.time}</div></div>`
-      }
+    <div class="msg-row assistant">
+      <span class="avatar avatar-36" style="background: var(--grad-primary); color: #fff"><i class="fa-solid fa-robot"></i></span>
+      <div>
+        ${body}
+        ${time}
+      </div>
     </div>`;
 }
 
 function renderMessages() {
   const conv = activeConv();
   const msgs = conv ? conv.messages : [];
+
   if (!msgs.length) {
     messagesEl.innerHTML = `
       <div class="empty-state">
@@ -157,9 +231,8 @@ function renderMessages() {
       </div>`;
     return;
   }
-  messagesEl.innerHTML = msgs
-    .map((m) => messageHTML(m, m.role === 'user'))
-    .join('');
+
+  messagesEl.innerHTML = msgs.map(messageHTML).join('');
   messagesEl.scrollTop = messagesEl.scrollHeight;
 }
 
@@ -168,13 +241,14 @@ function renderConvList() {
     listEl.innerHTML = `<p class="muted" style="font-size: 0.86rem; padding: 8px">No conversations yet. Start talking to create one.</p>`;
     return;
   }
+
   listEl.innerHTML = conversations
     .map(
       (c) => `
-      <div class="chat-history-item ${c.id === activeId ? 'active' : ''}" data-id="${c.id}">
+      <div class="chat-history-item ${c.id === activeId ? 'active' : ''}" data-id="${escapeHtml(c.id)}">
         <i class="fa-regular fa-message"></i>
-        <span style="flex:1; overflow:hidden; text-overflow:ellipsis; white-space:nowrap">${c.title}</span>
-        <button class="del" data-del="${c.id}" aria-label="Delete conversation"><i class="fa-solid fa-xmark"></i></button>
+        <span style="flex:1; overflow:hidden; text-overflow:ellipsis; white-space:nowrap">${escapeHtml(c.title)}</span>
+        <button class="del" data-del="${escapeHtml(c.id)}" aria-label="Delete conversation"><i class="fa-solid fa-xmark"></i></button>
       </div>`
     )
     .join('');
@@ -189,41 +263,50 @@ function renderConvList() {
   });
 
   listEl.querySelectorAll('[data-del]').forEach((btn) => {
-    btn.addEventListener('click', (e) => {
+    btn.addEventListener('click', async (e) => {
       e.stopPropagation();
-      conversations = conversations.filter((c) => c.id !== btn.dataset.del);
-      if (activeId === btn.dataset.del) activeId = conversations[0]?.id || null;
-      saveConversations(conversations);
+      const id = btn.dataset.del;
+      try {
+        await deleteConversation(id);
+      } catch (err) {
+        showToast(err.message, 'error');
+        return;
+      }
+      conversations = conversations.filter((c) => c.id !== id);
+      if (activeId === id) activeId = conversations[0]?.id || null;
       renderConvList();
       renderMessages();
     });
   });
 }
 
-/* ---------- Sending flow ---------- */
-function ensureConversation(firstText) {
+/* ============================================================
+   Sending flow
+   ============================================================ */
+async function ensureConversation(firstText) {
   if (activeId) return;
-  const conv = {
-    id: 'conv-' + Date.now(),
-    title: firstText.slice(0, 34) || 'New conversation',
-    updated: Date.now(),
-    messages: [],
-  };
+  const conv = await createConversation(firstText.slice(0, 34) || 'New conversation');
   conversations.unshift(conv);
   activeId = conv.id;
 }
 
-function pushMessage(role, text) {
-  ensureConversation(text);
+async function pushMessage(role, text, extra = {}) {
+  await ensureConversation(text);
   const conv = activeConv();
   conv.messages.push({
     role,
     text,
     time: formatTime(new Date().toISOString()),
-    initial: user ? user.name.charAt(0).toUpperCase() : 'U',
+    initial: userInitial,
+    ...extra,
   });
   conv.updated = Date.now();
-  saveConversations(conversations);
+  try {
+    await saveConversation(conv);
+  } catch (err) {
+    showToast('Could not save this conversation.', 'error');
+    console.error('[chatbot] failed to save conversation:', err);
+  }
   renderMessages();
   renderConvList();
 }
@@ -243,30 +326,64 @@ function hideTyping() {
   document.getElementById('typing-row')?.remove();
 }
 
-function sendMessage() {
+function setSending(isSending) {
+  sending = isSending;
+  sendBtn.disabled = isSending;
+  sendBtn.style.opacity = isSending ? '0.6' : '';
+  sendBtn.style.cursor = isSending ? 'not-allowed' : '';
+  statusTextEl.textContent = isSending ? 'Thinking…' : 'Always here to listen';
+}
+
+async function sendMessage() {
+  if (sending) return;
+
   const text = inputEl.value.trim();
   if (!text) return;
 
   inputEl.value = '';
-  pushMessage('user', text);
+  setSending(true);
 
-  // Simulated thinking delay with typing indicator.
-  setTimeout(() => {
-    showTyping();
-    const reply = generateReply(text);
-    setTimeout(() => {
-      hideTyping();
-      pushMessage('assistant', reply);
-    }, 1200 + Math.random() * 900);
-  }, 350);
+  try {
+    await pushMessage('user', text);
+  } catch (err) {
+    setSending(false);
+    showToast(err.message, 'error');
+    return;
+  }
+
+  showTyping();
+
+  try {
+    const reply = await requestAIReply(text);
+    hideTyping();
+    await pushMessage('assistant', reply);
+  } catch (err) {
+    hideTyping();
+    const message =
+      err.name === 'AbortError'
+        ? 'The AI service took too long to respond. Please try again.'
+        : err.message || 'Something went wrong while contacting the AI service.';
+
+    await pushMessage('assistant', message, { error: true });
+    showToast('Could not reach the AI service.', 'error');
+    console.error('[chatbot] webhook request failed:', err);
+  } finally {
+    setSending(false);
+    inputEl.focus();
+  }
 }
 
-document.getElementById('send-btn').addEventListener('click', sendMessage);
+sendBtn.addEventListener('click', sendMessage);
 inputEl.addEventListener('keydown', (e) => {
-  if (e.key === 'Enter') sendMessage();
+  if (e.key === 'Enter' && !e.shiftKey) {
+    e.preventDefault();
+    sendMessage();
+  }
 });
 
-/* ---------- New / clear conversation ---------- */
+/* ============================================================
+   New / clear conversation
+   ============================================================ */
 document.getElementById('new-conv-btn').addEventListener('click', () => {
   activeId = null;
   renderConvList();
@@ -274,40 +391,62 @@ document.getElementById('new-conv-btn').addEventListener('click', () => {
   inputEl.focus();
 });
 
-document.getElementById('clear-conv-btn').addEventListener('click', () => {
-  if (!activeConv()) {
+document.getElementById('clear-conv-btn').addEventListener('click', async () => {
+  const conv = activeConv();
+  if (!conv) {
     showToast('No active conversation to clear.', 'error');
+    return;
+  }
+  try {
+    await deleteConversation(conv.id);
+  } catch (err) {
+    showToast(err.message, 'error');
     return;
   }
   conversations = conversations.filter((c) => c.id !== activeId);
   activeId = null;
-  saveConversations(conversations);
   renderConvList();
   renderMessages();
   showToast('Conversation cleared.');
 });
 
-/* ---------- Conversation starters ---------- */
+/* ============================================================
+   Conversation starters
+   ============================================================ */
 const STARTERS = [
   "I've been feeling stressed lately.",
   'I want to improve my sleep.',
   'Can I talk about something?',
   'I feel lonely.',
 ];
+
 const startersEl = document.getElementById('starters');
-STARTERS.forEach((s) => {
+STARTERS.forEach((text) => {
   const btn = document.createElement('button');
   btn.className = 'mood-chip';
   btn.style.border = 'none';
   btn.style.cursor = 'pointer';
-  btn.textContent = s;
+  btn.textContent = text;
   btn.addEventListener('click', () => {
-    inputEl.value = s;
+    if (sending) return;
+    inputEl.value = text;
     sendMessage();
   });
   startersEl.appendChild(btn);
 });
 
-/* ---------- Init ---------- */
-renderConvList();
-renderMessages();
+/* ============================================================
+   Init
+   ============================================================ */
+async function init() {
+  try {
+    conversations = await getConversations();
+  } catch (err) {
+    showToast(err.message, 'error');
+  }
+  activeId = conversations[0]?.id || null;
+  renderConvList();
+  renderMessages();
+}
+
+init();

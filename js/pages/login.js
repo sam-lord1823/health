@@ -4,6 +4,7 @@ import {
   login,
   requestPasswordReset,
   isLoggedIn,
+  refreshSession,
   validateEmail,
   setFieldError,
   showAlert,
@@ -16,8 +17,15 @@ applyTheme();
 bindPasswordToggle();
 initModals();
 
-// Already signed in? Go straight to the dashboard.
-if (isLoggedIn()) window.location.href = 'dashboard.html';
+// Already signed in? Go to the dashboard — but only once Supabase confirms the
+// session is still valid. A stale local cache (e.g. from an earlier project)
+// would otherwise bounce the visitor back and forth between here and the
+// dashboard, which looks like a broken login.
+if (isLoggedIn()) {
+  refreshSession().then((session) => {
+    if (session) window.location.href = 'dashboard.html';
+  });
+}
 
 const form = document.getElementById('login-form');
 const alertBox = document.getElementById('login-alert');

@@ -1,22 +1,18 @@
-/* Settings: theme, notifications, privacy, clear data, logout. */
+/* Settings: theme, notifications, privacy, logout. */
 
 import {
   initAppShell,
   showToast,
   applyTheme,
-  initModals,
-  closeModal,
 } from '../main.js';
 import {
   getPreferences,
   savePreferences,
-  clearAllData,
 } from '../storage.js';
 import { logout } from '../auth.js';
 
 applyTheme();
 initAppShell('settings');
-initModals();
 
 const prefs = getPreferences();
 
@@ -58,19 +54,6 @@ const bindPrivacy = (id, key, label) => {
 
 bindPrivacy('privacy-profile', 'profileVisible', 'SafeSpace profile visibility');
 bindPrivacy('privacy-analytics', 'analytics', 'Usage analytics');
-
-/* ---------- Clear demo data ---------- */
-document.getElementById('clear-data-btn').addEventListener('click', () => {
-  document.getElementById('clear-modal').classList.add('open');
-});
-
-document.getElementById('confirm-clear-btn').addEventListener('click', async () => {
-  clearAllData();
-  closeModal('clear-modal');
-  await logout();
-  showToast('All demo data cleared.', 'success');
-  setTimeout(() => (window.location.href = 'index.html'), 900);
-});
 
 /* ---------- Logout ---------- */
 document.getElementById('logout-btn').addEventListener('click', async () => {

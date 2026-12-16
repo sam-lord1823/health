@@ -19,42 +19,44 @@ if (user) {
   const todayKey = () => new Date().toISOString().slice(0, 10);
   const values = {};
 
-  /* ---------- Build sliders ---------- */
-  const inputsWrap = document.getElementById('lifestyle-inputs');
-  const saved = getLifestyle()[todayKey()];
-
   const paintSlider = (el) => {
     const pct = ((el.value - el.min) / (el.max - el.min)) * 100;
     el.style.setProperty('--fill', pct + '%');
   };
 
-  FIELDS.forEach((f) => {
-    values[f.key] = saved ? saved[f.key] ?? f.def : f.def;
+  /* ---------- Build sliders from the saved row (if any) ---------- */
+  function buildSliders(saved) {
+    const inputsWrap = document.getElementById('lifestyle-inputs');
+    inputsWrap.innerHTML = '';
 
-    const group = document.createElement('div');
-    group.className = 'form-group';
-    group.innerHTML = `
-      <label for="fld-${f.key}">
-        <i class="fa-solid ${f.icon}" style="color: var(--primary)"></i>
-        ${f.label}: <strong id="val-${f.key}"></strong>
-      </label>
-      <input type="range" class="range-slider" id="fld-${f.key}"
-        min="${f.min}" max="${f.max}" step="${f.step}" value="${values[f.key]}" />`;
-    inputsWrap.appendChild(group);
+    FIELDS.forEach((f) => {
+      values[f.key] = saved ? saved[f.key] ?? f.def : f.def;
 
-    const slider = group.querySelector('input');
-    const valEl = group.querySelector(`#val-${f.key}`);
-    const show = () => {
-      valEl.textContent = slider.value + f.unit;
-      paintSlider(slider);
-    };
-    slider.addEventListener('input', () => {
-      values[f.key] = Number(slider.value);
+      const group = document.createElement('div');
+      group.className = 'form-group';
+      group.innerHTML = `
+        <label for="fld-${f.key}">
+          <i class="fa-solid ${f.icon}" style="color: var(--primary)"></i>
+          ${f.label}: <strong id="val-${f.key}"></strong>
+        </label>
+        <input type="range" class="range-slider" id="fld-${f.key}"
+          min="${f.min}" max="${f.max}" step="${f.step}" value="${values[f.key]}" />`;
+      inputsWrap.appendChild(group);
+
+      const slider = group.querySelector('input');
+      const valEl = group.querySelector(`#val-${f.key}`);
+      const show = () => {
+        valEl.textContent = slider.value + f.unit;
+        paintSlider(slider);
+      };
+      slider.addEventListener('input', () => {
+        values[f.key] = Number(slider.value);
+        show();
+        updateSummary(); // live preview
+      });
       show();
-      updateSummary(); // live preview
     });
-    show();
-  });
+  }
 
   /* ---------- Summary + rule-based suggestions ---------- */
   function updateSummary() {
@@ -91,16 +93,9 @@ if (user) {
     document.getElementById('lifestyle-suggestion').textContent = tip;
   }
 
-  /* ---------- Save ---------- */
-  document.getElementById('save-lifestyle-btn').addEventListener('click', () => {
-    saveLifestyle(todayKey(), { ...values });
-    showToast("Today's lifestyle data saved.");
-    renderCharts();
-  });
-
   /* ---------- Weekly charts ---------- */
-  function renderCharts() {
-    const lifestyle = getLifestyle();
+  async function renderCharts() {
+    const lifestyle = await getLifestyle();
     const days = [];
     for (let i = 6; i >= 0; i--) {
       const d = new Date();
@@ -168,6 +163,62 @@ if (user) {
     });
   }
 
-  updateSummary();
-  renderCharts();
+  /* ---------- Non-blocking warning banner ---------- */
+  function showLoadWarning(message) {
+    const inputsWrap = document.getElementById('lifestyle-inputs');
+    const card = inputsWrap?.closest('.card');
+    if (!card) return;
+
+    let banner = document.getElementById('lifestyle-data-warning');
+    if (!banner) {
+      banner = document.createElement('div');
+      banner.id = 'lifestyle-data-warning';
+      banner.className = 'alert alert-error show';
+      card.insertBefore(banner, inputsWrap);
+    }
+    banner.textContent = message;
+  }
+
+  /* ---------- Render defaults first, then hydrate from the database ---------- */
+  async function init() {
+    // Render the Today's Inputs card immediately with default values, so the
+    // page is usable even while (or if) the database call fails.
+    buildSliders(null);
+    updateSummary();
+
+    // Saving always reports the real outcome — never a faked success.
+    document.getElementById('save-lifestyle-btn').addEventListener('click', async () => {
+      try {
+        await saveLifestyle(todayKey(), { ...values });
+        showToast("Today's lifestyle data saved.");
+        await renderCharts();
+      } catch (err) {
+        showToast(err.message, 'error');
+      }
+    });
+
+    // Load this user's saved row for today. On failure, keep the defaults
+    // visible and warn — we never fall back to another user's data.
+    try {
+      const saved = (await getLifestyle())[todayKey()];
+      if (saved) {
+        buildSliders(saved);
+        updateSummary();
+      }
+    } catch (err) {
+      showLoadWarning(
+        'Could not load your saved lifestyle data — the connection to the database failed. The sliders below show defaults and will not be saved until the connection is restored.'
+      );
+      console.error('Failed to load lifestyle data:', err);
+    }
+
+    // Charts are best-effort and must never blank the page.
+    try {
+      await renderCharts();
+    } catch (err) {
+      console.error('Failed to render lifestyle charts:', err);
+    }
+  }
+
+  init();
 }

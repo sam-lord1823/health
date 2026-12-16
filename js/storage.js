@@ -1,9 +1,29 @@
 /* ============================================
-   storage.js — localStorage helper layer
-   All demo data for MindCare AI lives here.
+   storage.js — data access layer
+
+   Two kinds of data live here.
+
+   1. Device-level data kept in localStorage:
+      the signed-in session cache, the profile,
+      app preferences, and the locally-drafted
+      expert appointments. These stay synchronous.
+
+   2. Per-user data kept in Supabase, so every
+      account only ever sees its own rows:
+      moods, lifestyle, journal entries and chat
+      conversations. These are asynchronous —
+      always `await` them, and wrap them in
+      try/catch so a failure can surface a toast.
    ============================================ */
 
+import { supabase } from './supabase.js';
+
 const PREFIX = 'mindcare_';
+
+const NOT_CONFIGURED =
+  'Supabase is not configured. Add VITE_SUPABASE_URL and VITE_SUPABASE_ANON_KEY to .env.local, then restart the dev server.';
+
+/* ---------- localStorage helpers ---------- */
 
 /** Read a value (JSON) from localStorage. Returns fallback when missing. */
 export function getData(key, fallback = null) {
@@ -33,58 +53,18 @@ export function removeData(key) {
   localStorage.removeItem(PREFIX + key);
 }
 
-/** Wipe every MindCare demo key. */
+/** Wipe every MindCare localStorage key. */
 export function clearAllData() {
   Object.keys(localStorage)
     .filter((k) => k.startsWith(PREFIX))
     .forEach((k) => localStorage.removeItem(k));
 }
 
-/* ---------- Domain-specific helpers ---------- */
+/* ---------- Session cache, profile, preferences (localStorage) ---------- */
 
-/** Currently signed-in demo user (or null). */
+/** Currently signed-in user as cached at login (or null). */
 export function getCurrentUser() {
   return getData('session', null);
-}
-
-/** Mood entries: array newest-first. */
-export function getMoods() {
-  return getData('moods', []);
-}
-
-export function saveMood(entry) {
-  const moods = getMoods();
-  moods.unshift(entry);
-  saveData('moods', moods);
-}
-
-/** Lifestyle entries keyed by date string YYYY-MM-DD. */
-export function getLifestyle() {
-  return getData('lifestyle', {});
-}
-
-export function saveLifestyle(dateKey, entry) {
-  const all = getLifestyle();
-  all[dateKey] = entry;
-  saveData('lifestyle', all);
-}
-
-/** Journal entries: array newest-first. */
-export function getJournalEntries() {
-  return getData('journal', []);
-}
-
-export function saveJournalEntries(entries) {
-  saveData('journal', entries);
-}
-
-/** Chat conversations: array of {id, title, updated, messages: []}. */
-export function getConversations() {
-  return getData('conversations', []);
-}
-
-export function saveConversations(convs) {
-  saveData('conversations', convs);
 }
 
 /** User profile (name, email, preferences). */
@@ -109,69 +89,263 @@ export function savePreferences(prefs) {
   saveData('preferences', prefs);
 }
 
-/** Seed a gentle set of demo data for first-run visitors. */
-export function seedDemoData(name = 'Samrat') {
-  if (getData('seeded', false)) return;
+/* ============================================
+   Supabase helpers
+   ============================================ */
 
-  saveProfile({
-    name,
-    email: 'samrat@mindcare.demo',
-    avatarInitial: name.charAt(0).toUpperCase(),
-  });
+/** Resolve the id of the signed-in Supabase user, or throw a readable error. */
+async function requireUserId() {
+  if (!supabase) throw new Error(NOT_CONFIGURED);
 
-  // A week of plausible mood entries (past 7 days).
-  const moodTypes = ['Happy', 'Calm', 'Neutral', 'Sad', 'Anxious'];
-  const moods = [];
-  for (let i = 6; i >= 0; i--) {
-    const d = new Date();
-    d.setDate(d.getDate() - i);
-    moods.push({
-      id: 'seed-mood-' + i,
-      mood: moodTypes[i % moodTypes.length],
-      intensity: 4 + ((i * 3) % 6),
-      note: '',
-      date: d.toISOString(),
-    });
+  const { data, error } = await supabase.auth.getUser();
+  if (error) throw new Error('Your session has expired. Please log in again.');
+
+  const id = data?.user?.id;
+  if (!id) throw new Error('Please log in to continue.');
+
+  return id;
+}
+
+/** Unwrap a Supabase response, turning an error into a thrown Error. */
+function unwrap({ data, error }) {
+  if (!error) return data;
+
+  // The tables are created by the migration in supabase/migrations.
+  // Until that SQL is run, every query fails with PGRST205.
+  if (error.code === 'PGRST205' || /could not find the table/i.test(error.message)) {
+    throw new Error(
+      'The database tables are missing. Run the SQL in supabase/migrations/20261217120000_create_user_data_tables.sql in your Supabase SQL Editor, then reload.'
+    );
   }
-  saveData('moods', moods);
 
-  // A week of lifestyle rows.
-  const lifestyle = {};
-  for (let i = 6; i >= 0; i--) {
-    const d = new Date();
-    d.setDate(d.getDate() - i);
-    lifestyle[d.toISOString().slice(0, 10)] = {
-      age: 22,
-      sleep: 6 + ((i % 3) * 0.5),
-      water: 1.5 + ((i % 4) * 0.3),
-      work: 7,
-      free: 3,
-      stress: (i % 5) + 1,
-      activity: 30 + ((i % 3) * 20),
+  throw new Error(error.message);
+}
+
+/* ---------- Moods ---------- */
+
+/** Mood entries for the signed-in user, newest first. */
+export async function getMoods() {
+  const userId = await requireUserId();
+
+  const rows = unwrap(
+    await supabase
+      .from('mood_entries')
+      .select('id, mood, intensity, note, created_at')
+      .eq('user_id', userId)
+      .order('created_at', { ascending: false })
+  );
+
+  return rows.map((r) => ({
+    id: r.id,
+    mood: r.mood,
+    intensity: r.intensity,
+    note: r.note,
+    date: r.created_at,
+  }));
+}
+
+/** Insert one mood entry for the signed-in user. */
+export async function saveMood(entry) {
+  const userId = await requireUserId();
+
+  unwrap(
+    await supabase.from('mood_entries').insert({
+      user_id: userId,
+      mood: entry.mood,
+      intensity: Number(entry.intensity) || 5,
+      note: entry.note || '',
+      created_at: entry.date || new Date().toISOString(),
+    })
+  );
+}
+
+/* ---------- Lifestyle ---------- */
+
+/** Lifestyle rows for the signed-in user, keyed by "YYYY-MM-DD". */
+export async function getLifestyle() {
+  const userId = await requireUserId();
+
+  const rows = unwrap(
+    await supabase
+      .from('lifestyle_entries')
+      .select('entry_date, age, sleep, water, work, free, stress, activity')
+      .eq('user_id', userId)
+  );
+
+  const byDate = {};
+  rows.forEach((r) => {
+    byDate[r.entry_date] = {
+      age: r.age,
+      sleep: r.sleep,
+      water: r.water,
+      work: r.work,
+      free: r.free,
+      stress: r.stress,
+      activity: r.activity,
     };
-  }
-  saveData('lifestyle', lifestyle);
+  });
+  return byDate;
+}
 
-  // Two starter journal entries.
-  const now = new Date().toISOString();
-  saveData('journal', [
-    {
-      id: 'seed-j1',
-      title: 'A calm start',
-      text: 'Woke up early today and had tea by the window. Small quiet moments like this make the day lighter.',
-      mood: 'Calm',
-      createdAt: now,
-      updatedAt: now,
-    },
-    {
-      id: 'seed-j2',
-      title: 'Busy but balanced',
-      text: 'Work was hectic, but I went for a walk in the evening. Reminding myself that balance is built, not found.',
-      mood: 'Happy',
-      createdAt: now,
-      updatedAt: now,
-    },
-  ]);
+/** Insert or update the signed-in user's row for one day. */
+export async function saveLifestyle(dateKey, entry) {
+  const userId = await requireUserId();
 
-  saveData('seeded', true);
+  unwrap(
+    await supabase.from('lifestyle_entries').upsert(
+      {
+        user_id: userId,
+        entry_date: dateKey,
+        age: entry.age,
+        sleep: entry.sleep,
+        water: entry.water,
+        work: entry.work,
+        free: entry.free,
+        stress: entry.stress,
+        activity: entry.activity,
+        updated_at: new Date().toISOString(),
+      },
+      { onConflict: 'user_id,entry_date' }
+    )
+  );
+}
+
+/* ---------- Journal ---------- */
+
+function mapJournalRow(r) {
+  return {
+    id: r.id,
+    title: r.title,
+    text: r.content,
+    mood: r.mood,
+    createdAt: r.created_at,
+    updatedAt: r.updated_at,
+  };
+}
+
+/** Journal entries for the signed-in user, newest first. */
+export async function getJournalEntries() {
+  const userId = await requireUserId();
+
+  const rows = unwrap(
+    await supabase
+      .from('journal_entries')
+      .select('id, title, content, mood, created_at, updated_at')
+      .eq('user_id', userId)
+      .order('created_at', { ascending: false })
+  );
+
+  return rows.map(mapJournalRow);
+}
+
+/** Create a journal entry for the signed-in user and return it. */
+export async function createJournalEntry({ title, text, mood }) {
+  const userId = await requireUserId();
+
+  const row = unwrap(
+    await supabase
+      .from('journal_entries')
+      .insert({
+        user_id: userId,
+        title: title || 'Untitled',
+        content: text || '',
+        mood: mood || '',
+      })
+      .select('id, title, content, mood, created_at, updated_at')
+      .single()
+  );
+
+  return mapJournalRow(row);
+}
+
+/** Update the signed-in user's own journal entry. */
+export async function updateJournalEntry(id, { title, text, mood }) {
+  const userId = await requireUserId();
+
+  unwrap(
+    await supabase
+      .from('journal_entries')
+      .update({
+        title: title || 'Untitled',
+        content: text || '',
+        mood: mood || '',
+        updated_at: new Date().toISOString(),
+      })
+      .eq('id', id)
+      .eq('user_id', userId)
+  );
+}
+
+/** Delete the signed-in user's own journal entry. */
+export async function deleteJournalEntry(id) {
+  const userId = await requireUserId();
+
+  unwrap(
+    await supabase.from('journal_entries').delete().eq('id', id).eq('user_id', userId)
+  );
+}
+
+/* ---------- Chat conversations ---------- */
+
+function mapConversationRow(r) {
+  return {
+    id: r.id,
+    title: r.title,
+    updated: new Date(r.updated_at).getTime(),
+    messages: Array.isArray(r.messages) ? r.messages : [],
+  };
+}
+
+/** Conversations for the signed-in user, most recently updated first. */
+export async function getConversations() {
+  const userId = await requireUserId();
+
+  const rows = unwrap(
+    await supabase
+      .from('conversations')
+      .select('id, title, messages, updated_at')
+      .eq('user_id', userId)
+      .order('updated_at', { ascending: false })
+  );
+
+  return rows.map(mapConversationRow);
+}
+
+/** Start a new empty conversation and return it. */
+export async function createConversation(title) {
+  const userId = await requireUserId();
+
+  const row = unwrap(
+    await supabase
+      .from('conversations')
+      .insert({ user_id: userId, title: title || 'New conversation', messages: [] })
+      .select('id, title, messages, updated_at')
+      .single()
+  );
+
+  return mapConversationRow(row);
+}
+
+/** Persist the title and full transcript of one conversation. */
+export async function saveConversation(conv) {
+  const userId = await requireUserId();
+
+  unwrap(
+    await supabase
+      .from('conversations')
+      .update({
+        title: conv.title,
+        messages: conv.messages,
+        updated_at: new Date().toISOString(),
+      })
+      .eq('id', conv.id)
+      .eq('user_id', userId)
+  );
+}
+
+/** Delete one of the signed-in user's conversations. */
+export async function deleteConversation(id) {
+  const userId = await requireUserId();
+
+  unwrap(await supabase.from('conversations').delete().eq('id', id).eq('user_id', userId));
 }

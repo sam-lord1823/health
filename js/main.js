@@ -4,7 +4,7 @@
    sidebar, toasts, notifications, page heading).
    ============================================ */
 
-import { getCurrentUser, getPreferences, savePreferences, seedDemoData } from './storage.js';
+import { getCurrentUser, getPreferences, savePreferences } from './storage.js';
 import { logout, refreshSession } from './auth.js';
 
 /* ---------- Theme (applied before paint to avoid flash) ---------- */
@@ -63,8 +63,6 @@ export function initAppShell(activePage) {
   applyTheme();
   const user = requireAuth();
   if (!user) return null;
-
-  seedDemoData(user.name);
 
   // Highlight active sidebar link.
   document.querySelectorAll('.sidebar-nav a').forEach((a) => {

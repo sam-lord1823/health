@@ -5,7 +5,7 @@
    ============================================ */
 
 import { supabase } from './supabase.js';
-import { getCurrentUser, getProfile, saveProfile, saveData, removeData } from './storage.js';
+import { getCurrentUser, saveProfile, saveData, removeData } from './storage.js';
 
 const NOT_CONFIGURED =
   'Authentication is not configured yet. Add VITE_SUPABASE_URL and VITE_SUPABASE_ANON_KEY to .env.local, then restart the dev server.';
@@ -34,10 +34,9 @@ function cacheUser(user) {
 
   saveData('session', { name, email });
 
-  // Give brand-new users their own profile record.
-  if (!getProfile()) {
-    saveProfile({ name, email, avatarInitial: name.charAt(0).toUpperCase() });
-  }
+  // Rebuild the profile cache from the signed-in account every time, so two
+  // accounts sharing a browser never see each other's name or email.
+  saveProfile({ name, email, avatarInitial: name.charAt(0).toUpperCase() });
 
   return { name, email };
 }

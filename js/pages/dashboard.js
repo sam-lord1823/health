@@ -23,6 +23,7 @@ const last7Days = () => {
 };
 
 const dayLabel = (d) => d.toLocaleDateString(undefined, { weekday: 'short' });
+const todayKey = () => new Date().toISOString().slice(0, 10);
 
 const moodScore = { Happy: 5, Calm: 4, Neutral: 3, Sad: 2, Anxious: 1, Angry: 1, Stressed: 2, Lonely: 2, Tired: 2 };
 
@@ -38,15 +39,19 @@ const chartColors = {
 Chart.defaults.font.family = "'Inter', sans-serif";
 Chart.defaults.color = chartColors.text;
 
+/* ---------- Data loaded from Supabase (current user only) ---------- */
+let moods = [];
+let lifestyle = {};
+let journalEntries = [];
+
 /* ---------- Stats cards ---------- */
 function updateStats() {
-  const moods = getMoods();
-  const todayKey = new Date().toISOString().slice(0, 10);
-  const lifestyle = getLifestyle()[todayKey];
+  const key = todayKey();
+  const today = lifestyle[key];
 
   // Today's mood (most recent entry from today, else latest).
   const todayMood = moods.find(
-    (m) => new Date(m.date).toISOString().slice(0, 10) === todayKey
+    (m) => new Date(m.date).toISOString().slice(0, 10) === key
   );
   document.getElementById('stat-mood').textContent = todayMood
     ? todayMood.mood
@@ -54,20 +59,22 @@ function updateStats() {
       ? moods[0].mood + ' *'
       : '—';
 
-  document.getElementById('stat-sleep').textContent = lifestyle
-    ? lifestyle.sleep + ' hrs'
+  document.getElementById('stat-sleep').textContent = today
+    ? today.sleep + ' hrs'
     : '—';
-  document.getElementById('stat-water').textContent = lifestyle
-    ? lifestyle.water + ' L'
+  document.getElementById('stat-water').textContent = today
+    ? today.water + ' L'
     : '—';
-  document.getElementById('stat-stress').textContent = lifestyle
-    ? lifestyle.stress + ' / 5'
+  document.getElementById('stat-stress').textContent = today
+    ? today.stress + ' / 5'
     : '—';
 }
 
 /* ---------- Weekly mood chart ---------- */
 function renderMoodChart() {
-  const moods = getMoods();
+  const existing = Chart.getChart('mood-chart');
+  if (existing) existing.destroy();
+
   const days = last7Days();
   const data = days.map((d) => {
     const key = d.toISOString().slice(0, 10);
@@ -121,7 +128,9 @@ function renderMoodChart() {
 
 /* ---------- Sleep chart ---------- */
 function renderSleepChart() {
-  const lifestyle = getLifestyle();
+  const existing = Chart.getChart('sleep-chart');
+  if (existing) existing.destroy();
+
   const days = last7Days();
   const data = days.map(
     (d) => lifestyle[d.toISOString().slice(0, 10)]?.sleep ?? null
@@ -157,11 +166,12 @@ function renderSleepChart() {
   });
 }
 
-/* ---------- Lifestyle overview (doughnut) ---------- */
+/* ---------- Lifestyle overview (radar) ---------- */
 function renderLifestyleChart() {
-  const lifestyle = getLifestyle();
-  const todayKey = new Date().toISOString().slice(0, 10);
-  const today = lifestyle[todayKey] || { sleep: 0, water: 0, activity: 0, free: 0 };
+  const existing = Chart.getChart('lifestyle-chart');
+  if (existing) existing.destroy();
+
+  const today = lifestyle[todayKey()] || { sleep: 0, water: 0, activity: 0, free: 0 };
 
   new Chart(document.getElementById('lifestyle-chart'), {
     type: 'radar',
@@ -218,16 +228,22 @@ function renderQuickMoods() {
     btn.innerHTML = `<i class="fa-solid ${QUICK_ICONS[mood]}"></i> ${mood}`;
     btn.style.border = 'none';
     btn.style.cursor = 'pointer';
-    btn.addEventListener('click', () => {
-      saveMood({
-        id: 'qm-' + Date.now(),
-        mood,
-        intensity: 5,
-        note: 'Quick check-in from dashboard',
-        date: new Date().toISOString(),
-      });
-      showToast(`Mood "${mood}" saved. Glad you checked in!`);
-      updateStats();
+    btn.addEventListener('click', async () => {
+      try {
+        await saveMood({
+          mood,
+          intensity: 5,
+          note: 'Quick check-in from dashboard',
+          date: new Date().toISOString(),
+        });
+        showToast(`Mood "${mood}" saved. Glad you checked in!`);
+        moods = await getMoods();
+        updateStats();
+        renderMoodChart();
+        renderSuggestion();
+      } catch (err) {
+        showToast(err.message, 'error');
+      }
     });
     wrap.appendChild(btn);
   });
@@ -235,10 +251,7 @@ function renderQuickMoods() {
 
 /* ---------- Daily suggestion (simple rule-based) ---------- */
 function renderSuggestion() {
-  const lifestyle = getLifestyle();
-  const todayKey = new Date().toISOString().slice(0, 10);
-  const today = lifestyle[todayKey];
-  const moods = getMoods();
+  const today = lifestyle[todayKey()];
   const latestMood = moods[0]?.mood;
 
   let title = 'Pause & breathe';
@@ -268,7 +281,7 @@ function renderSuggestion() {
 /* ---------- Recent journal entries ---------- */
 function renderRecentJournal() {
   const wrap = document.getElementById('recent-journal');
-  const entries = getJournalEntries().slice(0, 4);
+  const entries = journalEntries.slice(0, 4);
 
   if (!entries.length) {
     wrap.innerHTML = `
@@ -285,10 +298,10 @@ function renderRecentJournal() {
     .map(
       (e) => `
       <div class="row-item">
-        <span class="avatar avatar-36">${e.mood.charAt(0)}</span>
+        <span class="avatar avatar-36">${(e.mood || '?').charAt(0)}</span>
         <div style="flex: 1; min-width: 0">
           <div class="row-title">${e.title}</div>
-          <div class="row-sub">${new Date(e.createdAt).toLocaleDateString(undefined, { month: 'short', day: 'numeric' })} &middot; ${e.mood}</div>
+          <div class="row-sub">${new Date(e.createdAt).toLocaleDateString(undefined, { month: 'short', day: 'numeric' })} &middot; ${e.mood || 'No mood'}</div>
         </div>
         <a href="journal.html" class="icon-btn" aria-label="Open journal"><i class="fa-solid fa-arrow-right"></i></a>
       </div>`
@@ -306,11 +319,21 @@ document.getElementById('global-search').addEventListener('keydown', (e) => {
   }
 });
 
-/* ---------- Init ---------- */
-updateStats();
-renderMoodChart();
-renderSleepChart();
-renderLifestyleChart();
-renderQuickMoods();
-renderSuggestion();
-renderRecentJournal();
+/* ---------- Init: load this user's data, then render ---------- */
+async function init() {
+  [moods, lifestyle, journalEntries] = await Promise.all([
+    getMoods(),
+    getLifestyle(),
+    getJournalEntries(),
+  ]);
+
+  updateStats();
+  renderMoodChart();
+  renderSleepChart();
+  renderLifestyleChart();
+  renderQuickMoods();
+  renderSuggestion();
+  renderRecentJournal();
+}
+
+init().catch((err) => showToast(err.message, 'error'));

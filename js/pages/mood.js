@@ -20,6 +20,7 @@ if (user) {
   MOODS.push(TIRED);
 
   let selectedMood = null;
+  let moods = [];
 
   /* ---------- Render mood picker ---------- */
   const grid = document.getElementById('mood-grid');
@@ -53,33 +54,33 @@ if (user) {
   paintSlider(intensity);
 
   /* ---------- Save mood ---------- */
-  document.getElementById('save-mood-btn').addEventListener('click', () => {
+  document.getElementById('save-mood-btn').addEventListener('click', async () => {
     if (!selectedMood) {
       showToast('Please choose a mood first.', 'error');
       return;
     }
-    saveMood({
-      id: 'mood-' + Date.now(),
-      mood: selectedMood,
-      intensity: Number(intensity.value),
-      note: document.getElementById('mood-note').value.trim(),
-      date: new Date().toISOString(),
-    });
-    showToast(`Mood "${selectedMood}" saved. Thank you for checking in.`);
-    document.getElementById('mood-note').value = '';
-    selectedMood = null;
-    grid
-      .querySelectorAll('.mood-option')
-      .forEach((b) => b.classList.remove('selected'));
-    renderHistory();
-    renderCalendar();
-    renderTrendChart();
+    try {
+      await saveMood({
+        mood: selectedMood,
+        intensity: Number(intensity.value),
+        note: document.getElementById('mood-note').value.trim(),
+        date: new Date().toISOString(),
+      });
+      showToast(`Mood "${selectedMood}" saved. Thank you for checking in.`);
+      document.getElementById('mood-note').value = '';
+      selectedMood = null;
+      grid
+        .querySelectorAll('.mood-option')
+        .forEach((b) => b.classList.remove('selected'));
+      await refresh();
+    } catch (err) {
+      showToast(err.message, 'error');
+    }
   });
 
   /* ---------- History ---------- */
   function renderHistory() {
     const wrap = document.getElementById('mood-history');
-    const moods = getMoods();
 
     if (!moods.length) {
       wrap.innerHTML = `
@@ -124,12 +125,10 @@ if (user) {
       { month: 'long', year: 'numeric' }
     );
 
-    const moods = getMoods();
     const moodByDay = {};
     moods.forEach((m) => {
       moodByDay[m.date.slice(0, 10)] = m.mood;
     });
-
     const firstDow = new Date(year, month, 1).getDay();
     const daysInMonth = new Date(year, month + 1, 0).getDate();
     const todayDate = now.getDate();
@@ -169,7 +168,6 @@ if (user) {
     if (existing) existing.destroy();
 
     const score = { Happy: 5, Calm: 4, Neutral: 3, Sad: 2, Anxious: 1, Angry: 1, Stressed: 2, Lonely: 2, Tired: 2 };
-    const moods = getMoods();
     const days = [];
     for (let i = 6; i >= 0; i--) {
       const d = new Date();
@@ -215,7 +213,13 @@ if (user) {
     });
   }
 
-  renderHistory();
-  renderCalendar();
-  renderTrendChart();
+  /* ---------- Load from Supabase and render ---------- */
+  async function refresh() {
+    moods = await getMoods();
+    renderHistory();
+    renderCalendar();
+    renderTrendChart();
+  }
+
+  refresh().catch((err) => showToast(err.message, 'error'));
 }

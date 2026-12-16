@@ -11,14 +11,16 @@ import {
 } from '../main.js';
 import {
   getJournalEntries,
-  saveJournalEntries,
+  createJournalEntry,
+  updateJournalEntry,
+  deleteJournalEntry,
 } from '../storage.js';
 
 applyTheme();
 initAppShell('journal');
 initModals();
 
-let entries = getJournalEntries();
+let entries = [];
 let editingId = null;
 let deleteTargetId = null;
 
@@ -99,12 +101,12 @@ function loadEntry(id) {
   titleEl.value = entry.title;
   textEl.value = entry.text;
   moodEl.value = entry.mood || '';
-  metaEl.textContent = `Created ${formatDate(entry.createdAt)} at ${formatTime(entry.createdAt)}${entry.updated !== entry.createdAt ? ' — edited' : ''}`;
+  metaEl.textContent = `Created ${formatDate(entry.createdAt)} at ${formatTime(entry.createdAt)}${entry.updatedAt !== entry.createdAt ? ' — edited' : ''}`;
   renderList();
 }
 
 /* ---------- Save ---------- */
-saveBtn.addEventListener('click', () => {
+saveBtn.addEventListener('click', async () => {
   const title = titleEl.value.trim();
   const text = textEl.value.trim();
 
@@ -113,32 +115,18 @@ saveBtn.addEventListener('click', () => {
     return;
   }
 
-  const now = new Date().toISOString();
-  if (editingId) {
-    const entry = entries.find((e) => e.id === editingId);
-    entry.title = title || 'Untitled';
-    entry.text = text;
-    entry.mood = moodEl.value;
-    entry.updated = now;
-    showToast('Entry updated.');
-  } else {
-    entries.unshift({
-      id: 'j-' + Date.now(),
-      title: title || 'Untitled',
-      text,
-      mood: moodEl.value,
-      createdAt: now,
-      updatedAt: now,
-    });
-    showToast('Entry saved to your journal.');
-  }
-
-  saveJournalEntries(entries);
-  const savedId = editingId;
-  clearEditor();
-  if (savedId) {
-    // Keep highlight logic simple after save.
-    renderList();
+  try {
+    if (editingId) {
+      await updateJournalEntry(editingId, { title, text, mood: moodEl.value });
+      showToast('Entry updated.');
+    } else {
+      await createJournalEntry({ title, text, mood: moodEl.value });
+      showToast('Entry saved to your journal.');
+    }
+    entries = await getJournalEntries();
+    clearEditor();
+  } catch (err) {
+    showToast(err.message, 'error');
   }
 });
 
@@ -166,13 +154,17 @@ function requestDelete(id) {
   document.getElementById('delete-modal').classList.add('open');
 }
 
-document.getElementById('confirm-delete-btn').addEventListener('click', () => {
-  entries = entries.filter((e) => e.id !== deleteTargetId);
-  saveJournalEntries(entries);
-  if (editingId === deleteTargetId) clearEditor();
-  else renderList();
-  closeModal('delete-modal');
-  showToast('Entry deleted.');
+document.getElementById('confirm-delete-btn').addEventListener('click', async () => {
+  try {
+    await deleteJournalEntry(deleteTargetId);
+    entries = await getJournalEntries();
+    if (editingId === deleteTargetId) clearEditor();
+    else renderList();
+    closeModal('delete-modal');
+    showToast('Entry deleted.');
+  } catch (err) {
+    showToast(err.message, 'error');
+  }
 });
 
 /* ---------- Filters ---------- */
@@ -183,5 +175,10 @@ moodFilterEl.addEventListener('change', renderList);
 const urlQ = new URLSearchParams(window.location.search).get('search');
 if (urlQ) searchEl.value = urlQ;
 
-/* ---------- Init ---------- */
-renderList();
+/* ---------- Init: load only this user's entries ---------- */
+getJournalEntries()
+  .then((rows) => {
+    entries = rows;
+    renderList();
+  })
+  .catch((err) => showToast(err.message, 'error'));

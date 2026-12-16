@@ -158,41 +158,14 @@
             <!-- Data & account -->
             <div class="card col-6">
               <div class="panel-title"><h3>Data &amp; Account</h3></div>
-              <p style="font-size: 0.92rem; margin-bottom: 20px">
-                Your wellness demo data — moods, lifestyle entries, journal, and chats —
-                lives only in this browser. You can remove it all at any time. Your
-                account itself is stored by Supabase, this project's backend.
-              </p>
               <div style="display: flex; flex-direction: column; gap: 12px">
-                <button class="btn btn-danger" id="clear-data-btn">
-                  <i class="fa-solid fa-trash-can"></i> Clear demo data
-                </button>
                 <button class="btn btn-outline" id="logout-btn">
                   <i class="fa-solid fa-right-from-bracket"></i> Logout
                 </button>
               </div>
-              <div class="disclaimer">
-                MindCare AI is a frontend demo. Clearing data cannot be undone, so
-                export anything you want to keep first.
-              </div>
             </div>
           </div>
         </main>
-      </div>
-    </div>
-
-    <!-- Clear data confirm modal -->
-    <div class="modal-overlay" id="clear-modal">
-      <div class="modal">
-        <h3>Clear all demo data?</h3>
-        <p class="modal-sub muted">
-          This will permanently remove your account, moods, lifestyle entries,
-          journal, and chats from this browser. This cannot be undone.
-        </p>
-        <div class="modal-actions">
-          <button class="btn btn-outline" data-close-modal>Cancel</button>
-          <button class="btn btn-danger" id="confirm-clear-btn">Clear everything</button>
-        </div>
       </div>
     </div>
 
