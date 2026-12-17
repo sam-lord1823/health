@@ -41,6 +41,11 @@
     position: fixed;
     left: 0;
     top: 0;
+    width: min(260px, 82vw);
+    height: 100vh;
+    height: 100dvh;
+    overflow-y: auto;
+    overscroll-behavior: contain;
     transform: translateX(-100%);
     box-shadow: var(--shadow-lg);
   }
@@ -91,14 +96,39 @@
     font-size: 2rem;
   }
 
+  .section {
+    padding: 52px 0;
+  }
+
+  .app-content {
+    padding: 20px 16px;
+  }
+
+  .page-heading {
+    margin-bottom: 20px;
+  }
+
+  /* One stat per row, icon and label on one baseline */
   .stat-grid {
-    grid-template-columns: 1fr 1fr;
-    gap: 14px;
+    grid-template-columns: 1fr;
+    gap: 12px;
   }
 
   .stat-card {
-    flex-direction: column;
-    gap: 10px;
+    flex-direction: row;
+    align-items: center;
+    gap: 14px;
+  }
+
+  /* Cards use less padding so text keeps a straight left edge */
+  .card {
+    padding: 18px;
+  }
+
+  /* Panel titles wrap instead of pushing their badge out of the card */
+  .panel-title,
+  .section-heading-row {
+    flex-wrap: wrap;
   }
 
   .col-4,
@@ -107,16 +137,54 @@
     grid-column: span 12;
   }
 
-  .app-content {
-    padding: 20px 16px;
-  }
-
   .topbar {
     padding: 12px 16px;
   }
 
   .topbar-search {
     display: none;
+  }
+
+  /* Charts shrink so a page doesn't become one long scroll */
+  .chart-wrap {
+    height: 220px;
+  }
+
+  .chart-wrap.sm {
+    height: 200px;
+  }
+
+  /* Keep the notification dropdown inside the viewport */
+  .notification-panel {
+    position: fixed;
+    top: 70px;
+    left: 12px;
+    right: 12px;
+    width: auto;
+    max-height: 70vh;
+    overflow-y: auto;
+  }
+
+  /* Chat + journal panels */
+  .chat-header,
+  .chat-input-row {
+    padding: 14px 16px;
+  }
+
+  .chat-messages {
+    padding: 16px;
+  }
+
+  .chat-history-panel {
+    max-height: 200px;
+  }
+
+  .journal-filters {
+    flex-wrap: wrap;
+  }
+
+  .progress-row .pr-head {
+    gap: 10px;
   }
 
   .footer-grid {
@@ -139,8 +207,39 @@
     padding: 24px 20px;
   }
 
+  .modal-actions {
+    flex-direction: column-reverse;
+  }
+
+  .modal-actions .btn {
+    width: 100%;
+  }
+
   .suggestion-banner {
     flex-direction: column;
     align-items: flex-start;
+  }
+
+  /* Landing + auth breathing room */
+  .hero {
+    padding: 56px 0 64px;
+  }
+
+  .hero-stats {
+    gap: 24px;
+    margin-top: 32px;
+  }
+
+  .cta-band {
+    padding: 40px 22px;
+  }
+
+  .auth-panel {
+    padding: 28px 18px;
+  }
+
+  .auth-card {
+    padding: 26px 20px;
+    margin-top: 20px;
   }
 }
